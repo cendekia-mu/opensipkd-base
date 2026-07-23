@@ -817,11 +817,13 @@ class BaseView(object):
 
     def xls_response(self, **kwargs):
         value = self.xls_data()
-        return xls_response(self.req, value)
+        filename = os.path.join(BASE_CLASS.temp_files, get_random_string(20)+".xls")
+        return xls_response(self.req, value, filename=filename)
 
     def csv_response(self, **kwargs):
         value = self.xls_data()
-        return csv_response(self.req, value)
+        filename = os.path.join(BASE_CLASS.temp_files, get_random_string(20)+".csv")
+        return csv_response(self.req, value, filename=filename)
 
     def get_bindings(self, row=None):
         return {"row": row}
@@ -1618,4 +1620,4 @@ def email_validator(node, value):
 # def get_url_captcha(request):
 #     captcha = get_captcha(request)
 #     return os.path.join(get_urls(request.route_url('home')), 'captcha', captcha)
-"""
+"""
