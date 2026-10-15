@@ -873,25 +873,25 @@ class DateInputWidget(WidgetDateInputWidget):
     type_name = "text"
 
 
-class MoneyInputWidget(widget.MoneyInputWidget):
-    readonly_template = "readonly/moneyinput.pt"
+# class MoneyInputWidget(widget.MoneyInputWidget):
+#     readonly_template = "readonly/moneyinput.pt"
 
-    def get_template_values(self, field, cstruct, kw):
-        options = json.loads(kw.get("mask_options", "{}"))
-        if options:
-            decimal = options.get("decimal", '.')
-            precision = options.get("precision", 2)
-            thousands = options.get("thousands", ',')
-            # cstr = cstruct and float(cstruct) or 0
-            # cstruct = f"{cstr:,.{precision}f}"\
-            #     .replace(".", "%")\
-            #     .replace(",", thousands)\
-            #     .replace("%", decimal)
+#     # def get_template_values(self, field, cstruct, kw):
+#     #     options = json.loads(kw.get("mask_options", "{}"))
+#     #     if options:
+#     #         decimal = options.get("decimal", '.')
+#     #         precision = options.get("precision", 2)
+#     #         thousands = options.get("thousands", ',')
+#     #         # cstr = cstruct and float(cstruct) or 0
+#     #         # cstruct = f"{cstr:,.{precision}f}"\
+#     #         #     .replace(".", "%")\
+#     #         #     .replace(",", thousands)\
+#     #         #     .replace("%", decimal)
 
-        values = {"cstruct": cstruct, "field": field}
-        values.update(kw)
-        values.pop("template", None)
-        return values
+#     #     values = {"cstruct": cstruct, "field": field}
+#     #     values.update(kw)
+#     #     values.pop("template", None)
+#     #     return values
 
 
 class FilterWidget(Widget):
