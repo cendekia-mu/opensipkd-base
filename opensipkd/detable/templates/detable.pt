@@ -512,11 +512,13 @@
         }
       });
       $(".${tableid}-control-filter").on('change', function (e) {
-        var typ = $(this).prop("nodeName").toLowerCase();
-        if (typ === "select") filter_table();
+        //var typ = $(this).prop("nodeName").toLowerCase();
+        //if (typ === "select") filter_table();
 
-        var typ = $(this).attr("type").toLowerCase();
-        if (("date", "number").indexOf(typ) > -1) filter_table();
+        //var typ = $(this).attr("type").toLowerCase();
+        //if (("date", "number").indexOf(typ) > -1) filter_table();
+        
+        filter_table();
       });
 
       console.log("Read Data");
