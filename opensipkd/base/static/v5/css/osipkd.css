@@ -74,7 +74,8 @@ table{
 .inline-form-row .form-select,
 .inline-form-row .input-group,
 .inline-form-row input[type="file"],
-.inline-form-row .select2.select2-container {
+.inline-form-row .select2.select2-container,
+.inline-form-row .deform-seq {
     flex-grow: 1;
     flex-basis: 0;         /* Ensures all inputs share remaining space equally */
     width: auto !important;
