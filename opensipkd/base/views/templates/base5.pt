@@ -489,6 +489,21 @@
                     <!-- Error session flash -->
 
                     <!-- <div id="errors" name="errors"> -->
+                    <div class="modal fade modal-alert" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content bg-light text-danger">
+                                <div class="modal-header">
+                                    <h6 class="modal-title"></h6>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="modal-msg"></div>
+                                </div>
+                                <div class="modal-footer justify-content-center">
+                                    <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="alert alert-danger" id="errors" name="errors" style="display:none;">errors</div>
                     <div class="alert alert-success" id="success" name="success" style="display:none;">success</div>
                     <!-- <div id="errors" name="errors"> -->
@@ -530,6 +545,16 @@
             return result;
         };
     });
+
+    function alert_modal(ttl, msg) {
+        var modal_target = $('.modal.modal-alert');
+        $('.modal-title', modal_target).html(ttl);
+        $('.modal-msg', modal_target).html(msg);
+        //var myModal = new bootstrap.Modal(modal_target);
+        //myModal.show();
+        modal_target.modal('show');
+        console.log(ttl + " --> " + msg);
+    }
 
 </script>
 
