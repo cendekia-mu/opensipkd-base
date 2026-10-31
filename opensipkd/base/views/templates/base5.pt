@@ -72,6 +72,9 @@
                             <i class="bi bi-list"></i>
                         </a>
                     </li>
+                    <li class="nav-item pt-2">
+                        <span>${request.title}</span>
+                    </li>
 
                     <!-- <li class="nav-item d-none d-md-block">
                         <a href="../index.html" class="nav-link">
@@ -458,13 +461,13 @@
         <metal:js define-slot="js_files"></metal:js>
         <!-- Main content -->
 
-        <main class="app-main">
+        <main class="app-main pt-2">
 
-            <div class="app-content-header">
+            <!--<div class="app-content-header">
                 <div class="container-fluid">
                     <h3 class="mb-0">${request.title}</h3>
                 </div>
-            </div>
+            </div>-->
 
             <div class="app-content">
                 <div class="container-fluid">
