@@ -205,7 +205,7 @@ class _Group(GroupMixin, CommonModel):
 class Group(_Group, Base, DefaultModel):
     pass
 
-class UserModel():
+class UserModel(UserMixin, DefaultModel):
     def _get_password(self):
             return self._password
     
@@ -355,6 +355,7 @@ class _User(UserModel, UserMixin, BaseModel, CommonModel):
 
 class User(_User, DefaultModel, Base):
     db_session = DBSession
+    _password = None
     __table_args__ = TABLE_ARGS
     departemens: Mapped[List["Departemen"]] = relationship(
         secondary=f"{TABLE_ARGS['schema']}.users_departemen", back_populates="users"

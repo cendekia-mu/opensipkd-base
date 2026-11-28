@@ -19,6 +19,7 @@ Perubahan Mendasar dari fungsi login adalah:
 
     result object dari fungsi tersebut harus berupa class User()
 """
+import hashlib
 import os
 import re
 from datetime import datetime, timedelta
@@ -145,8 +146,13 @@ class LoginUser:
                 set_user_log(self.message, self.request, log, values["username"])
                 self.ses["login_failed"] = self.login_failed + 1
                 return
-            if passwd and passwd == values["password"]:
-                self.user.password = passwd
+            if passwd and len(passwd)<20 and  passwd == values["password"]:
+                self.user.password = values["password"]
+            elif passwd and len(passwd)>=20:
+                hash_hex = hashlib.sha256(values["password"].encode("utf-8")).hexdigest()
+                if passwd == hash_hex:
+                    self.user.password = values["password"]
+
         logged_in =  UserService.check_password(self.user, values["password"])
         if not self.user or not logged_in:
             if self.user and hasattr(self.user, "id"):
@@ -317,7 +323,7 @@ def oauth2_login(request, params=None):
 class ViewAuth(BaseView):
     def view_login(self):
         request = self.req
-
+        msg = 'Login Gagal'
         log.debug("Referrer: %s", request.referrer)
         request.session["login"] = True
         next_url = request.params.get('next', request.referrer)
@@ -331,10 +337,6 @@ class ViewAuth(BaseView):
                 user = request.user
                 headers = get_login_headers(request, user)
                 return xhr_response(user, headers)
-                # return Response(json={"error":
-                #                       {"code": "0000",
-                #                       "msg": message},
-                #                       "data":[]})
 
             request.session.flash('Anda sudah login', 'error')
             return HTTPFound(location=f"{request.home}")
@@ -358,7 +360,6 @@ class ViewAuth(BaseView):
             try:
                 c = form.validate(controls)
             except ValidationFailure:
-                msg = 'Login gagal'
                 set_user_log(msg, request, log, identity)
                 if self.req.is_xhr:
                     raise HTTPNotAcceptable(explanation=msg)
@@ -374,40 +375,47 @@ class ViewAuth(BaseView):
             # start cek external module
             identity = request.POST.get('username')
             user = schema.user = User.get_by_identity(identity)
-            if not user:
-               return HTTPFound(location=request.route_url('base-login'))
             pckgs = get_params('external-uim')
-            if user:
-                external_user = self.db_session.query(ExternalIdentity).\
-                    filter_by(local_user_id=user.id,
-                              external_user_name=identity).first()
-                pckgs = external_user and pckgs or None
-
-            if pckgs:
+            if not user:
+                if not pckgs:
+                    request.session.flash(msg, 'error')
+                    return HTTPFound(location=request.route_url('base-login'))
                 # user_name = user and user.user_name or ""
                 m = import_module(pckgs)
                 try:
                     user = m.login(identity, values['password'], user)
                 except Exception as e:
                     log.warning(str(e))
+                    self.db_session.rollback()
                     request.session.flash(str(e), "error")
                     return HTTPFound(location=request.route_url('base-login'))
-            else:
-                login = LoginUser(self.req)
-                if not login.login(values, user):
-                    if self.req.is_xhr:
-                        raise HTTPNotAcceptable(explanation=login.message)
-                        # return Response(json={"error": {"code": -1,
-                        #                                 "msg": login.message},
-                        #                       "data": []})
-                    request.session.flash(login.message, "error")
-
-                    next_url = f"{request.route_url('base-login')}?next={next_url}"
-                    return HTTPFound(location=next_url)
-                # elif self.req.is_xhr:
-                #     user = login.user
-                #     headers = get_login_headers(request, user)
-                #     return xhr_response(user, headers)
+            if not user:
+                request.session.flash(msg, 'error')
+                return HTTPFound(location=request.route_url('base-login'))
+            
+            if user:
+                external_user = self.db_session.query(ExternalIdentity).\
+                    filter_by(local_user_id=user.id,
+                              external_user_name=identity).first()
+                pckgs = external_user and pckgs or None
+                if pckgs:
+                    # user_name = user and user.user_name or ""
+                    m = import_module(pckgs)
+                    try:
+                        user = m.login(identity, values['password'], user)
+                    except Exception as e:
+                        log.warning(str(e))
+                        self.db_session.rollback()
+                        request.session.flash(str(e), "error")
+                        return HTTPFound(location=request.route_url('base-login'))
+                    
+            login = LoginUser(self.req)
+            if not login.login(values, user):
+                if self.req.is_xhr:
+                    raise HTTPNotAcceptable(explanation=login.message)
+                request.session.flash(login.message, "error")
+                next_url = f"{request.route_url('base-login')}?next={next_url}"
+                return HTTPFound(location=next_url)
 
             return redirect_login(request, user)
 
