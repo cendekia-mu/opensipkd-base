@@ -14,10 +14,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <!-- AdminLTE 4 + Bootstrap 5.3 (CSS) -->
-    <link rel="preload" href="${home}/static/v5/css/adminlte.min.css" as="style">
-    <link rel="stylesheet" href="${home}/static/v5/css/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="${home}/static/v5/css/overlayscrollbars.min.css" />
-    <link rel="stylesheet" href="${home}/static/v5/css/adminlte.min.css" />
+    <link rel="preload" href="${home}/static/v5/adminlte/css/adminlte.min.css" as="style">
+    <link rel="stylesheet" href="${home}/static/v5/bootstrap/css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="${home}/static/v5/overlayscrollbars/css/overlayscrollbars.min.css" />
+    <link rel="stylesheet" href="${home}/static/v5/adminlte/css/adminlte.min.css" />
     <link rel="stylesheet" href="${home}/static/v5/fas/css/all.min.css" />
 
     <!-- <link href="${home}/static/v3/css/select2.min.css" rel="stylesheet" type="text/css"> -->
@@ -29,20 +29,20 @@
     </tal:loop>
 
     <metal:css define-slot="css_files"></metal:css>
-    <link rel="stylesheet" type="text/css" media="screen" href="${home}/static/v5/css/osipkd.css">
+    <link rel="stylesheet" type="text/css" media="screen" href="${home}/static/v5/opensipkd/css/osipkd.css?v=4">
 
     <!-- JS -->
-    <script src="${home}/static/v5/js/popper.min.js"></script>
-    <script src="${home}/static/v5/js/bootstrap.min.js"></script>
-    <script src="${home}/static/v5/js/overlayscrollbars.browser.es6.min.js"></script>
-    <script src="${home}/static/v5/js/adminlte.min.js"></script>
+    <script src="${home}/static/v5/popper/js/popper.min.js"></script>
+    <script src="${home}/static/v5/bootstrap/js/bootstrap.min.js"></script>
+    <script src="${home}/static/v5/overlayscrollbars/js/overlayscrollbars.browser.es6.min.js"></script>
+    <script src="${home}/static/v5/adminlte/js/adminlte.min.js"></script>
     <!-- <script src="${home}/static/v3/js/jquery-2.1.1.min.js"></script> -->
-    <script src="${home}/static/v5/js/jquery-3.7.1.min.js"></script>
+    <script src="${home}/static/v5/opensipkd/js/jquery-3.7.1.min.js"></script>
 
     <script>
         if (!window.jQuery) {
             // document.write('<script src="${home}/static/v3/js/jquery-2.1.1.min.js"><\/script>');
-            document.write('<script src="${home}/static/v5/js/jquery-3.7.1.min.js"><\/script>');
+            document.write('<script src="${home}/static/v5/opensipkd/js/jquery-3.7.1.min.js"><\/script>');
         }
     </script>
     <!--?<script src="${home}/static/v3/js/jquery-ui-1.10.3.min.js"></script>-->

@@ -854,7 +854,7 @@ class TextInputWidget(widget.TextInputWidget):
         ('deform', None),
         {
             "js": (
-                "opensipkd.base:static/v5/js/jquery.mask.min.js",
+                "opensipkd.base:static/v5/opensipkd/js/jquery.mask.min.js",
             ),
             "css": (
             ),

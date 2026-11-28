@@ -22,12 +22,12 @@ class TableWidget(MappingWidget):
     requirements = (("deform", None),
                     {"js": [
                         # "opensipkd.base:static/v3/js/plugin/datatables/jquery.dataTables.min.js",
-                        "opensipkd.base:static/v5/js/datatables.min.js",
-                        "opensipkd.base:static/v5/js/datatables.bootstrap5.min.js",
+                        "opensipkd.base:static/v5/opensipkd/js/datatables.min.js",
+                        "opensipkd.base:static/v5/opensipkd/js/datatables.bootstrap5.min.js",
                         # "opensipkd.base:static/v3/js/plugin/datatables/dataTables.colVis.min.js",
                         # "opensipkd.base:static/v3/js/plugin/datatables/dataTables.tableTools.min.js",
                         # "opensipkd.base:static/v3/js/plugin/datatables/dataTables.bootstrap.min.js",
                         # "opensipkd.base:static/v3/js/plugin/datatable-responsive/datatables.responsive.min.js",
                     ],
-                    "css":["opensipkd.base:static/v5/css/datatables.bootstrap5.min.css"],
+                    "css":["opensipkd.base:static/v5/opensipkd/css/datatables.bootstrap5.min.css"],
                     })

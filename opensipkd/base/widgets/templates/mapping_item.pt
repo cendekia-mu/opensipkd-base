@@ -3,8 +3,10 @@
                  oid oid|field.oid;
                  hidden hidden|field.widget.hidden;
                  category category|field.widget.category;
+                 item_css_class field.widget.item_css_class;
+                 default_item_css_class field.default_item_css_class();
                  structural hidden or category == 'structural';"
-     class="mb-3 ${field.widget.item_css_class or 'inline-form-row '} ${field.default_item_css_class()}"
+     class="mb-3 ${'inline-form-row' if not item_css_class or item_css_class == default_item_css_class else item_css_class} ${default_item_css_class}"
      title="${description}"
      id="item-${oid}"
      tal:omit-tag="structural"

@@ -135,14 +135,14 @@ class CSRFSchema(colander.Schema):
 class BaseView:
     def __init__(self, request):
         self.req = request
-        for key, value in request.headers.items():
-            log.debug(f"{key}: {value}")
-        log.debug("Init xhr: %s", self.req.is_xhr)
-        log.debug("X-Forwarded-Scheme %s", request.scheme)
-        log.debug("Changes http to https so %s",
-                  request.route_url('base-home'))
-        log.debug("X-Forwarded-Host %s", request.host)
-        log.debug("X-Forwarded-Server %s", request.server_name)
+        # for key, value in request.headers.items():
+        #     log.debug(f"{key}: {value}")
+        # log.debug("Init xhr: %s", self.req.is_xhr)
+        # log.debug("X-Forwarded-Scheme %s", request.scheme)
+        # log.debug("Changes http to https so %s",
+        #           request.route_url('base-home'))
+        # log.debug("X-Forwarded-Host %s", request.host)
+        # log.debug("X-Forwarded-Server %s", request.server_name)
 
         self.ses = self.req.session
         self.table = Table
@@ -163,55 +163,54 @@ class BaseView:
 #         self.departemen_nm = None
 #         self.departemen_id = None
 #         self.jenis = None
-        self.list_route = 'home'
-#         self.list_col_defs = ""
-#         self.list_cols = ""
+
+        # DataTable schema, routes, and query columns
+        self.list_schema = colander.Schema(
+            error=colander.SchemaNode(
+                colander.String, title="Override",
+                missing=colander.drop,
+                default="Silahkan buat list schema"))
+        self.list_route = ''
+        self.list_url = ""
+        self.action_suffix = "/grid/act"
+        self.list_view_field = None
+        self.columns = None
+        self.global_search = False
+
+        # DataTable toolbar and exports
         self.list_report = (btn_csv, btn_xls)
         self.list_csvpdf = (btn_csv, btn_pdf)
         self.list_pdf = (btn_pdf,)
         self.list_buttons = (btn_add,)
         self.list_upload = (btn_upload,)
-        self.list_view_field = None
-        self.columns = None
-#         self.form_params = dict(scripts="")
-        self.list_url = ""
-        self.list_route = ''
+        self.html_buttons = {}
+        # {name: {"obj": button, "js": JavaScript body}}
+        self.new_buttons = {}
+
+        # DataTable row actions and selection
         self.allow_view = True
         self.allow_edit = True
         self.allow_delete = True
         self.allow_post = False
         self.allow_unpost = False
         self.allow_check = False
-        # Digunakan untuk menentukan operasi spesific check
         self.check_sum = False
         self.check_sum_field = ""
         self.check_field = ""
         self.check_value = ""
+
+        # DataTable display and loading
         self.list_paging = True
         self.list_info = True
+        self.page_length = 10
         self.state_save = False
         self.server_side = True
         self.scroll_y = False
         self.scroll_x = False
         self.filter_columns = False
-        self.action_suffix = "/grid/act"
-        self.html_buttons = {}
-        self.new_buttons = {}
-        """
-        Additional button for list 
-        {
-          "name":{
-            "obj": BtObject,
-            "js": JavaScript},
-          "name..."{
-          
-          }
-        }
-        """
 
         self.list_form = None  # List dam Form
         self.form_list = None  # Form kemudian detail list
-        self.global_search = False
         self.form_scripts = ""
 
         # """
@@ -221,11 +220,6 @@ class BaseView:
         # });"""
         self.form_widget = None
 
-        self.list_schema = colander.Schema(
-            error=colander.SchemaNode(
-                colander.String, title="Override",
-                missing=colander.drop,
-                default="Silahkan buat list schema"))
         self.add_schema = colander.Schema(
             error=colander.SchemaNode(
                 colander.String, title="Override",
@@ -497,81 +491,50 @@ class BaseView:
     """
 
     def view_list(self, **kwargs):
+        """Build a DeTable from the view defaults and per-call options.
+
+        ``list_schema`` may override the default schema. ``list_paging`` and
+        ``list_info`` accept explicit False values; None uses the view default.
+        ``page_length`` sets the initial page size unless saved state overrides it.
+        Remaining keyword arguments are passed to DeTable.
         """
-        custom:
-            allow_view = kwargs.get("allow_view", self.allow_view)
-            allow_edit = kwargs.get("allow_edit", self.allow_edit)
-            allow_delete = kwargs.get("allow_delete", self.allow_delete)
-            allow_post = kwargs.get("allow_post", self.allow_post)
-            allow_unpost = kwargs.get("allow_unpost", self.allow_unpost)
-            allow_check = kwargs.get("allow_check", self.allow_check)
-            state_save = kwargs.get("state_save", self.state_save)
-            filter_columns = kwargs.get("filter_columns", self.filter_columns)
-            server_side = kwargs.get("server_side", self.server_side)
-            new_buttons
-            list_url
-            action_suffix
-            html_buttons
-        """
-        allow_view = kwargs.get("allow_view", self.allow_view)
-        allow_edit = kwargs.get("allow_edit", self.allow_edit)
-        allow_delete = kwargs.get("allow_delete", self.allow_delete)
-        allow_post = kwargs.get("allow_post", self.allow_post)
-        allow_unpost = kwargs.get("allow_unpost", self.allow_unpost)
-        allow_check = kwargs.get("allow_check", self.allow_check)
+        allow_view = kwargs.pop("allow_view", self.allow_view)
+        allow_edit = kwargs.pop("allow_edit", self.allow_edit)
+        allow_delete = kwargs.pop("allow_delete", self.allow_delete)
+        allow_post = kwargs.pop("allow_post", self.allow_post)
+        allow_unpost = kwargs.pop("allow_unpost", self.allow_unpost)
+        allow_check = kwargs.pop("allow_check", self.allow_check)
 
-        check_sum = kwargs.get("check_sum", self.check_sum)
-        check_sum_field = kwargs.get("check_sum_field", self.check_sum_field)
-        check_field = kwargs.get("check_field", self.check_field)
-        check_value = kwargs.get("check_value", self.check_value)
-        list_info = kwargs.get("list_info") or self.list_info
-        kwargs.pop("list_info", None)
-        state_save = kwargs.get("state_save", self.state_save)
-        filter_columns = kwargs.get("filter_columns", self.filter_columns)
-        if "server_side" in kwargs:
-            server_side = kwargs.get("server_side")
-        else:
-            server_side = self.server_side
-        new_buttons = kwargs.get("new_buttons")
-        is_object = kwargs.get("is_object")
-        list_url = kwargs.get("list_url", self.list_url)
-        action_suffix = kwargs.get("action_suffix", self.action_suffix)
-        list_schema = kwargs.get("list_schema", self.list_schema)
-        scroll_y = kwargs.get("scroll_y", self.scroll_y)
-        scroll_x = kwargs.get("scroll_x", self.scroll_x)
-        html_buttons = kwargs.get("html_buttons", self.html_buttons)
-        parent = kwargs.get("parent")
-
-        list_paging = kwargs.get("list_paging") or self.list_paging
-
-        kwargs.pop("allow_view", None)
-        kwargs.pop("allow_edit", None)
-        kwargs.pop("allow_delete", None)
-        kwargs.pop("allow_post", None)
-        kwargs.pop("allow_unpost", None)
-        kwargs.pop("allow_check", None)
-        kwargs.pop("check_field", None)
-        kwargs.pop("list_paging", None)
+        check_sum = kwargs.pop("check_sum", self.check_sum)
+        check_sum_field = kwargs.pop("check_sum_field", self.check_sum_field)
+        check_field = kwargs.pop("check_field", self.check_field)
+        check_value = kwargs.pop("check_value", self.check_value)
+        list_info = kwargs.pop("list_info", None)
+        if list_info is None:
+            list_info = self.list_info
+        list_paging = kwargs.pop("list_paging", None)
+        if list_paging is None:
+            list_paging = self.list_paging
+        page_length = kwargs.pop("page_length", self.page_length)
+        state_save = kwargs.pop("state_save", self.state_save)
+        filter_columns = kwargs.pop("filter_columns", self.filter_columns)
+        server_side = kwargs.pop("server_side", self.server_side)
+        new_buttons = kwargs.pop("new_buttons", None)
+        is_object = kwargs.pop("is_object", None)
+        list_url = kwargs.pop("list_url", self.list_url)
+        action_suffix = kwargs.pop("action_suffix", self.action_suffix)
+        list_schema = kwargs.pop("list_schema", self.list_schema)
+        scroll_y = kwargs.pop("scroll_y", self.scroll_y)
+        scroll_x = kwargs.pop("scroll_x", self.scroll_x)
+        html_buttons = kwargs.pop("html_buttons", self.html_buttons)
+        parent = kwargs.pop("parent", None)
         kwargs.pop("list_filter", None)
-
-        kwargs.pop("state_save", None)
-        kwargs.pop("filter_columns", None)
-        kwargs.pop("server_side", None)
-        kwargs.pop("new_buttons", None)
-        kwargs.pop("is_object", None)
-        kwargs.pop("list_url", None)
-        kwargs.pop("action_suffix", None)
-        kwargs.pop("list_schema", None)
-        kwargs.pop("scroll_y", None)
-        kwargs.pop("scroll_x", None)
-        kwargs.pop("html_buttons", None)
-        kwargs.pop("parent", None)
 
         if list_schema:
             if parent:
                 action_suffix += f'?parent_id={parent.id}'
 
-            schema = self.list_schema()
+            schema = list_schema()
             if kwargs.get("bindings"):
                 bindings = kwargs["bindings"]
             elif self.bindings:
@@ -615,6 +578,7 @@ class BaseView:
                             html_buttons=html_buttons,
                             list_paging=list_paging,
                             list_info=list_info,
+                            page_length=page_length,
                             **kwargs
                             )
             resources = table.get_widget_resources()

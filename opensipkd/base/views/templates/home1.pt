@@ -1,113 +1,802 @@
-<html metal:use-macro="load: base.pt">
-<div metal:fill-slot="content">
-<style>
-    .box { padding:25px; color:#fff; min-height:150px; font-size:14px;
-	    line-height:30px; display:block; }
-    .box i { font-size:30px; margin:0px 5px; }
-    .box img { max-width:100%;max-height:120px }
-    .about { background: #138d9c; }
-    .appname { background: #5d41af; padding:0px; }
-    .module a { background: #ac284f; color:#fff !important; text-decoration:none !important; }
-    .module i { margin-top:25px; }
-    .module:nth-child(2n) a { background: #3372d9; }
-    .module:nth-child(4n) a { background: #138d9c; }
-    .module:nth-child(5n) a { background: #0f850e; }
-    .module:nth-child(3n) a { background: #1956af; }
-    .module .box i { font-size:45px;display:block; }
-    .module .box span { font-size:18px; line-height:18px; }
-    .boxf { background: #890f95; min-height:40px; }
-    .boxf img { height:32px; margin:0px 15px }
-    .about-text { font-size:24px;font-weight:normal; }
-    .about-appname { font-size:25px; font-weight:normal; letter-spacing: 1px; }
-    .about-company { font-size:28px; font-weight:bold; letter-spacing: 1px; }
-    .padding-thin { padding:2px }
-    .padding-medium { padding:15px }
-    .padding-high { padding:15px }
-    .no-padding { padding:0px }
-    .bold { font-weight:bold }
-    .box i.icon-normal { font-size:18px }
-    .modal h1 { text-align:center; color:#57889c }
-    .modal .modal-body { font-size:15px }
-    .modal .modal-body img { width:100%; margin-bottom:10px }
-    .modal .modal-body img.powered { height:30px; width:auto; }
-    img.icon-modul { display:block; max-width:80px; }
-    .organization { display:block; line-height:20px; font-weight:normal; }
-</style>
-    <!-- MAIN CONTENT -->
-    <div id="content" class="container">
-        <div class="row">
-            <div class="col-sm-10 col-sm-offset-1">
-                <div class="col-sm-12 padding-thin">
-                    <div class="box appname">
-                        <div class="col-sm-3 padding-medium" align="center">
-                            <img src="${home}/${logo}" alt="">
-                        </div>
-                        <div class="col-sm-9 padding-high">
-                            <span class="about-appname">${request.app_name}</span><br>
-                            <span class="about-company">${request.company}</span><br>
-                            <b tal:condition="request.user" class="organization">
-                            ${'departemen_nm' in request.session and 'ORGANISASI : '+request.session['departemen_nm'] or ''}</b>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-12 no-padding" align="center">
-                    <div tal:repeat="modul modules" class="col-sm-3 col-xs-6 module padding-thin">
-                        <a tal:condition="modul.find('://')<0"
-                           href="${home}/${modul}" icon="${modul.replace('/','_')}" class="box">
-                            <img alt="" class="icon-modul" src="${home}/static/icon/${modul.replace('/','_')}.png">
-                            <span>${modules[modul]}</span>
-                        </a>
-                        <a tal:condition="modul.find('://')>-1"
-                           href="${modul}" class="box">
-                            <img alt="" class="icon-modul"
-                                 src="${home}/static/icon/${modul.replace('://','').replace('https','').replace('http','')}.png">
-                            <span>${modules[modul]}</span>
-                        </a>
-                    </div>
-                </div>
 
+
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>openSIPKD — Bapenda Layanan Utama</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --sipkd-navy: #00236f;
+            --sipkd-navy-mid: #1e3a8a;
+            --sipkd-navy-dark: #002d48;
+            --sipkd-surface: #f8f9ff;
+            --sipkd-surface-low: #eff4ff;
+            --sipkd-surface-high: #dce9ff;
+            --sipkd-teal: #006a61;
+            --sipkd-teal-light: #86f2e4;
+            --sipkd-teal-fixed: #89f5e7;
+            --sipkd-primary-fixed: #dce1ff;
+            --sipkd-on-surface: #0b1c30;
+            --sipkd-on-surface-variant: #444651;
+        }
+
+        body {
+            background-color: var(--sipkd-surface);
+            color: var(--sipkd-on-surface);
+            font-family: 'Inter', sans-serif;
+            padding-top: 4.5rem;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-jakarta {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Navbar */
+        .navbar-sipkd {
+            background-color: rgba(248, 249, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 1px 10px rgba(11, 28, 48, 0.05);
+            height: 4.5rem;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background-color: var(--sipkd-navy);
+            color: #ffffff;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .nav-link-sipkd {
+            color: var(--sipkd-on-surface-variant);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-sipkd:hover {
+            background-color: var(--sipkd-surface-high);
+            color: var(--sipkd-on-surface);
+        }
+
+        .nav-link-sipkd.active {
+            background-color: var(--sipkd-primary-fixed);
+            color: #00164e;
+        }
+
+        .btn-sipkd-primary {
+            background-color: var(--sipkd-navy);
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-sipkd-primary:hover {
+            background-color: var(--sipkd-navy-mid);
+            color: #ffffff;
+        }
+
+        .btn-sipkd-teal {
+            background-color: var(--sipkd-teal);
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-sipkd-teal:hover {
+            background-color: #005049;
+            color: #ffffff;
+        }
+
+        /* Cards */
+        .card-sipkd {
+            background-color: #ffffff;
+            border: 1px solid rgba(197, 197, 211, 0.35);
+            border-radius: 0.875rem;
+            box-shadow: 0 2px 10px rgba(11, 28, 48, 0.03);
+        }
+
+        .card-pad-hero {
+            background: linear-gradient(135deg, var(--sipkd-navy) 0%, var(--sipkd-navy-mid) 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.875rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 35, 111, 0.16);
+        }
+
+        .pad-subcard {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.625rem;
+        }
+
+        .pad-subcard-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 0.5rem;
+            background-color: rgba(0, 35, 111, 0.55);
+            color: var(--sipkd-teal-fixed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        /* Quick Search */
+        .search-box-wrapper {
+            background-color: var(--sipkd-surface-low);
+            border: 1px solid rgba(197, 197, 211, 0.5);
+            border-radius: 0.625rem;
+            padding: 0.35rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-box-wrapper:focus-within {
+            border-color: var(--sipkd-navy-mid);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+        }
+
+        .quick-chip {
+            background-color: var(--sipkd-surface-low);
+            color: var(--sipkd-on-surface);
+            border: 1px solid rgba(197, 197, 211, 0.45);
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+
+        .quick-chip:hover {
+            background-color: var(--sipkd-primary-fixed);
+            color: #00164e;
+            border-color: transparent;
+        }
+
+        /* Module Cards */
+        .module-card {
+            background-color: #ffffff;
+            border: 1px solid rgba(197, 197, 211, 0.4);
+            border-radius: 0.875rem;
+            padding: 1.125rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(0, 35, 111, 0.08);
+            border-color: rgba(30, 58, 138, 0.3);
+            color: inherit;
+        }
+
+        .module-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.625rem;
+            background-color: var(--sipkd-primary-fixed);
+            color: var(--sipkd-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .module-card:hover .module-icon {
+            background-color: var(--sipkd-navy);
+            color: #ffffff;
+        }
+
+        .module-icon.teal {
+            background-color: var(--sipkd-teal-light);
+            color: var(--sipkd-teal);
+        }
+
+        .module-card:hover .module-icon.teal {
+            background-color: var(--sipkd-teal);
+            color: #ffffff;
+        }
+
+        .badge-soft-teal {
+            background-color: var(--sipkd-teal-light);
+            color: #005049;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 9999px;
+        }
+
+        .badge-soft-navy {
+            background-color: var(--sipkd-surface-high);
+            color: #264191;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 9999px;
+        }
+
+        /* Right Column Items */
+        .tx-item {
+            background-color: var(--sipkd-surface-low);
+            border-radius: 0.625rem;
+            padding: 0.875rem 1rem;
+        }
+
+        /* Bottom Banner */
+        .card-digital-banner {
+            background: linear-gradient(135deg, var(--sipkd-navy-dark) 0%, #004469 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.875rem;
+            overflow: hidden;
+        }
+
+        .help-btn-tile {
+            background-color: var(--sipkd-surface-low);
+            border-radius: 0.625rem;
+            padding: 0.9rem 0.5rem;
+            text-decoration: none;
+            color: var(--sipkd-on-surface);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 100%;
+        }
+
+        .help-btn-tile:hover {
+            background-color: var(--sipkd-primary-fixed);
+            color: #00164e;
+        }
+
+        .help-btn-tile.teal:hover {
+            background-color: var(--sipkd-teal-light);
+            color: #00201d;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--sipkd-teal);
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.45;
+                transform: scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar navbar-expand-md fixed-top navbar-sipkd">
+        <div class="container-xl px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="#">
+                <div class="brand-icon">
+                    <i class="bi bi-bank2"></i>
+                </div>
+                <div class="d-flex flex-column lh-1">
+                    <span class="font-jakarta fw-bold fs-6" style="color: var(--sipkd-navy);">openSIPKD</span>
+                    <span class="text-muted" style="font-size: 0.72rem; font-weight: 600;">Bapenda Layanan Utama</span>
+                </div>
+            </a>
+            <nav class="collapse navbar-collapse justify-content-center" id="navbarMain">
+                <ul class="navbar-nav gap-1">
+                    <li class="nav-item">
+                        <a aria-current="page" class="nav-link nav-link-sipkd active" href="#">Layanan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-sipkd" href="#">Tagihan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-sipkd" href="#">Laporan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-sipkd" href="#">Profil</a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Notifikasi" class="btn btn-light rounded-circle position-relative p-2 border-0"
+                    style="background-color: transparent;" type="button">
+                    <i class="bi bi-bell fs-5 text-secondary"></i>
+                    <span
+                        class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
+                        style="margin-top: 10px; margin-left: -10px;"></span>
+                </button>
+                <a class="btn btn-sipkd-primary btn-sm px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2"
+                    href="#">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Masuk</span>
+                </a>
             </div>
         </div>
-    </div>
-<div id="about-us" class="modal fade" tabindex="-1" role="dialog">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-body">
-        <h1>ABOUT <span class="bold">OPENSIPKD</span></h1>
-        <img src="${home}/static/img/slide-home-3.jpg" alt="">
-        Kami adalah perusahaan yang bergerak di bidang perancangan dan pembuatan aplikasi keuangan yang telah digunakan oleh Pemerintah Daerah.<br>
-        Aplikasi ini dibangun dengan menggunakan platform Open Source yang terdiri dari :
-        <div class="clearfix" style="margin-top:20px"></div>
-        <div class="col-sm-6">
-            <img class="powered" src="${home}/static/img/python.png" alt=""> <a href="https://www.python.org/">Python</a><br>
-            <img class="powered" src="${home}/static/img/pyramid.png" alt=""> <a href="http://pylonsproject.org/">Pyramid</a><br>
-            <a href="https://pypi.python.org/pypi/ziggurat-foundations">Ziggurat Foundations</a><br>
-            <a href="http://docs.pylonsproject.org/projects/pyramid-chameleon/en/latest/">Chameleon</a><br>
-            <a href="http://docs.pylonsproject.org/projects/deform/">Deform</a>
+    </header>
+    <!-- Main Content -->
+    <main class="container-xl px-3 px-lg-4 py-4">
+        <div class="d-flex flex-column gap-4">
+            <!-- 1. Hero Row: Realisasi PAD Regional (7 cols) & Pencarian Cepat Layanan (5 cols) -->
+            <section class="row g-4 align-items-stretch">
+                <!-- Left: Realisasi PAD Regional -->
+                <div class="col-lg-7">
+                    <div class="card-pad-hero p-4 p-lg-4 h-100 d-flex flex-column justify-content-between gap-3">
+                        <!-- Top Badges -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge-soft-teal d-inline-flex align-items-center gap-1">
+                                    <span class="pulse-dot"></span>
+                                    TA 2025 Aktif
+                                </span>
+                                <span class="small fw-medium" style="color: #dce1ff;">Provinsi / Bapenda</span>
+                            </div>
+                            <span class="text-uppercase fw-semibold"
+                                style="font-size: 0.72rem; letter-spacing: 0.06em; color: #90a8ff;">Realisasi PAD
+                                Regional</span>
+                        </div>
+                        <!-- Main Metric & Sparkline -->
+                        <div class="row align-items-end g-3">
+                            <div class="col-sm-8">
+                                <div class="font-jakarta fw-bold display-6 mb-1" style="letter-spacing: -0.02em;">Rp
+                                    842,65 Miliar</div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 small" style="color: #dce1ff;">
+                                    <span>Target APBD: <strong class="text-white">Rp 1,12 T</strong></span>
+                                    <span style="color: #90a8ff;">•</span>
+                                    <span class="fw-semibold" style="color: var(--sipkd-teal-fixed);">75,2%
+                                        Tercapai</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 d-flex flex-column align-items-sm-end">
+                                <svg aria-hidden="true" fill="none" height="42" style="color: var(--sipkd-teal-fixed);"
+                                    viewbox="0 0 140 44" width="136">
+                                    <path d="M4 36 L24 30 L44 33 L64 22 L84 25 L104 14 L124 16 L136 6"
+                                        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                        stroke-width="2.5"></path>
+                                    <circle cx="136" cy="6" fill="currentColor" r="3.5"></circle>
+                                </svg>
+                                <span class="fw-medium" style="font-size: 0.72rem; color: #dce1ff;">Tren Penerimaan
+                                    Q3</span>
+                            </div>
+                        </div>
+                        <!-- Progress Bar -->
+                        <div class="progress"
+                            style="height: 10px; background-color: rgba(255,255,255,0.16); border-radius: 9999px;">
+                            <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="75.2" class="progress-bar"
+                                role="progressbar"
+                                style="width: 75.2%; background-color: var(--sipkd-teal-fixed); border-radius: 9999px;">
+                            </div>
+                        </div>
+                        <!-- Sub-cards -->
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="pad-subcard p-3 d-flex align-items-center justify-content-between gap-2">
+                                    <div>
+                                        <div class="small" style="font-size: 0.74rem; color: #dce1ff;">PBB &amp; BPHTB
+                                        </div>
+                                        <div class="font-jakarta fw-bold fs-6 text-white">Rp 512,4 M</div>
+                                    </div>
+                                    <div class="pad-subcard-icon">
+                                        <i class="bi bi-buildings"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="pad-subcard p-3 d-flex align-items-center justify-content-between gap-2">
+                                    <div>
+                                        <div class="small" style="font-size: 0.74rem; color: #dce1ff;">Pajak Lain &amp;
+                                            Retribusi</div>
+                                        <div class="font-jakarta fw-bold fs-6 text-white">Rp 330,2 M</div>
+                                    </div>
+                                    <div class="pad-subcard-icon">
+                                        <i class="bi bi-cash-stack"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right: Pencarian Cepat Layanan -->
+                <div class="col-lg-5">
+                    <div class="card-sipkd p-4 h-100 d-flex flex-column justify-content-between gap-3">
+                        <div>
+                            <span class="text-uppercase fw-bold d-block mb-1"
+                                style="font-size: 0.72rem; letter-spacing: 0.06em; color: var(--sipkd-teal);">Pencarian
+                                Cepat Layanan</span>
+                            <h2 class="font-jakarta fw-bold fs-5 mb-2" style="color: var(--sipkd-on-surface);">
+                                Verifikasi Objek &amp; Tagihan Daerah</h2>
+                            <p class="small text-secondary mb-0">Periksa status pembayaran PBB-P2, kode Virtual Account,
+                                atau nomor SKRD secara instan.</p>
+                        </div>
+                        <form class="d-flex flex-column gap-3" id="quickSearchForm">
+                            <div class="search-box-wrapper d-flex align-items-center gap-2">
+                                <i class="bi bi-search text-secondary ps-2"></i>
+                                <input class="form-control border-0 bg-transparent shadow-none px-1 py-2"
+                                    id="quickSearchInput" placeholder="Cari NOP PBB, Kode VA, atau Nomor SKRD"
+                                    style="font-size: 0.875rem;" type="text" />
+                                <button class="btn btn-sipkd-primary px-4 py-2 rounded-3 flex-shrink-0"
+                                    type="submit">Cek</button>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="small text-secondary fw-medium me-1" style="font-size: 0.75rem;">Akses
+                                    Cepat:</span>
+                                <button class="quick-chip" data-fill="32.73.010.004.012-0045.0" type="button">Cek NOP
+                                    32.73...</button>
+                                <button class="quick-chip" data-fill="SSPD-BPHTB-2025-0891" type="button">Validasi
+                                    BPHTB</button>
+                                <button class="quick-chip" data-fill="QRIS-VA-8801928374" type="button">Status
+                                    QRIS</button>
+                            </div>
+                        </form>
+                        <!-- Inline Search Feedback -->
+                        <div class="d-none rounded-3 p-2 px-3 d-flex align-items-center justify-content-between gap-2"
+                            id="quickSearchResult" style="background-color: rgba(134, 242, 228, 0.45);">
+                            <div class="d-flex align-items-center gap-2 text-truncate">
+                                <i class="bi bi-patch-check-fill" style="color: var(--sipkd-teal);"></i>
+                                <span class="small fw-medium text-truncate" id="quickSearchText"
+                                    style="color: #00201d;"></span>
+                            </div>
+                            <span class="small fw-bold flex-shrink-0"
+                                style="color: var(--sipkd-teal); font-size: 0.75rem;">Terhubung</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 2. Middle Row: 8 Modul Operasional Utama (8 cols) & Transaksi/Jatuh Tempo (4 cols) -->
+            <section class="row g-4 align-items-stretch">
+                <!-- Left: Modul Operasional Utama (4x2 Grid) -->
+                <div class="col-lg-8 d-flex flex-column">
+                    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+                        <div>
+                            <span class="text-uppercase fw-semibold text-secondary d-block"
+                                style="font-size: 0.72rem; letter-spacing: 0.06em;">Ekosistem Layanan</span>
+                            <h2 class="font-jakarta fw-bold fs-4 mb-0" style="color: var(--sipkd-on-surface);">Modul
+                                Operasional Utama</h2>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                            style="background-color: var(--sipkd-primary-fixed); color: #00164e; font-size: 0.78rem;">8
+                            Layanan Siap Pakai</span>
+                    </div>
+                    <div class="row g-3 flex-grow-1">
+                        <!-- 1. LOGIN -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-person-badge"></i>
+                                    </div>
+                                    <span class="badge-soft-teal">SSO Bapenda</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">LOGIN</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Portal Pegawai
+                                        &amp; WP</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 2. PJDL -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-shop"></i>
+                                    </div>
+                                    <span class="badge-soft-navy">5 Objek</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">PJDL</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Hotel, Restoran,
+                                        Parkir</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 3. BPHTB -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-file-earmark-check"></i>
+                                    </div>
+                                    <span class="badge-soft-teal">Validasi SSPD</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">BPHTB</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Bea Perolehan Hak
+                                        Tanah</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 4. PBB -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-house-door"></i>
+                                    </div>
+                                    <span class="badge-soft-navy">e-SPPT</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">PBB</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">PBB-P2 &amp; Cetak
+                                        Massal</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 5. WEBR -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-receipt"></i>
+                                    </div>
+                                    <span class="badge-soft-navy">SKRD Online</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">WEBR</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Web Retribusi
+                                        Daerah</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 6. VA QRIS -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon teal">
+                                        <i class="bi bi-qr-code-scan"></i>
+                                    </div>
+                                    <span class="badge-soft-teal">Instan</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">VA QRIS</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Kanal Bayar
+                                        Multibank</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 7. SIG -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-map"></i>
+                                    </div>
+                                    <span class="badge-soft-navy">Geospasial</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">SIG</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Pemetaan Blok &amp;
+                                        ZNT</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!-- 8. DASHBOARD -->
+                        <div class="col-sm-6 col-xl-3">
+                            <a class="module-card" href="#">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <div class="module-icon">
+                                        <i class="bi bi-graph-up-arrow"></i>
+                                    </div>
+                                    <span class="badge-soft-teal">Executive</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-jakarta fw-bold fs-6 mb-1">DASHBOARD</h3>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.78rem;">Monitoring
+                                        Real-time</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right: Transaksi Real-Time Terkini & Jatuh Tempo -->
+                <div class="col-lg-4 d-flex flex-column gap-3">
+                    <!-- Transaksi Real-Time Terkini -->
+                    <div class="card-sipkd p-4 d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="pulse-dot"></span>
+                                <h3 class="font-jakarta fw-bold fs-6 mb-0">Transaksi Real-Time Terkini</h3>
+                            </div>
+                            <span class="small text-secondary fw-medium" style="font-size: 0.75rem;">Hari ini</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="tx-item d-flex align-items-center justify-content-between gap-2">
+                                <div class="text-truncate">
+                                    <div class="fw-semibold small text-truncate">PBB-P2 Kec. Coblong</div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.75rem;">Bank BJB • VA
+                                        QRIS</div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-bold small" style="color: var(--sipkd-teal);">+Rp 420.000</div>
+                                    <div class="text-secondary" style="font-size: 0.7rem;">10:42 WIB</div>
+                                </div>
+                            </div>
+                            <div class="tx-item d-flex align-items-center justify-content-between gap-2">
+                                <div class="text-truncate">
+                                    <div class="fw-semibold small text-truncate">BPHTB AJB Notaris #89</div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.75rem;">Validasi SSPD
+                                        • Lunas</div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="fw-bold small" style="color: var(--sipkd-teal);">+Rp 12.850.000</div>
+                                    <div class="text-secondary" style="font-size: 0.7rem;">10:38 WIB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Jatuh Tempo & Pengumuman -->
+                    <div class="card-sipkd p-4 d-flex flex-column gap-3 flex-grow-1 justify-content-between">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h3 class="font-jakarta fw-bold fs-6 mb-0">Jatuh Tempo &amp; Pengumuman</h3>
+                            <a class="small fw-semibold text-decoration-none" href="#"
+                                style="color: var(--sipkd-navy);">Lihat Semua</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="tx-item d-flex flex-column gap-2">
+                                <div class="d-flex align-items-start justify-content-between gap-2">
+                                    <div>
+                                        <div class="fw-semibold small">Jatuh Tempo PBB-P2</div>
+                                        <div class="text-secondary" style="font-size: 0.75rem;">30 Sept 2025</div>
+                                    </div>
+                                    <span class="badge-soft-teal">Bebas Denda Aktif</span>
+                                </div>
+                                <button class="btn btn-sipkd-teal btn-sm w-100 py-2 rounded-3" type="button">Bayar
+                                    Sekarang</button>
+                            </div>
+                            <div class="tx-item d-flex align-items-center justify-content-between gap-2">
+                                <div class="text-truncate">
+                                    <div class="fw-semibold small text-truncate">Pelaporan Pajak Daerah</div>
+                                    <div class="text-secondary" style="font-size: 0.75rem;">Masa Mei • SPTPD Online
+                                    </div>
+                                </div>
+                                <i class="bi bi-arrow-right fs-5" style="color: var(--sipkd-navy);"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 3. Bottom Row: Transformasi Digital Bapenda (7 cols) & Layanan Bantuan Bapenda (5 cols) -->
+            <section class="row g-4 align-items-stretch">
+                <!-- Left: Transformasi Digital Bapenda -->
+                <div class="col-lg-7">
+                    <div
+                        class="card-digital-banner p-4 h-100 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-4">
+                        <div class="d-flex flex-column gap-2">
+                            <span class="text-uppercase fw-semibold"
+                                style="font-size: 0.72rem; letter-spacing: 0.06em; color: #cce5ff;">Inovasi Layanan
+                                Publik</span>
+                            <h2 class="font-jakarta fw-bold fs-5 text-white mb-0">Transformasi Digital Bapenda</h2>
+                            <p class="small mb-0" style="color: #cce5ff; max-width: 28rem;">
+                                Transparan, Akuntabel, &amp; Terintegrasi Real-time. Sinergi PAD untuk kemandirian
+                                pembangunan wilayah.
+                            </p>
+                        </div>
+                        <div class="rounded-3 overflow-hidden flex-shrink-0 shadow"
+                            style="width: 176px; height: 128px;">
+                            <img alt="Transformasi Digital Bapenda" class="w-100 h-100 object-fit-cover"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQjjZ3zkxReGabk_GAi9l0ZWybmyoy_zf8kOCuoI-OY4NxslZn_LpQhZjNAoDUj-t2cEujOaozk1hceitp9D1sKOffiY2UMh3PtlxzaqAqqQ2f9P2ZjIXCs74aEUYhKO4IOgqsqkxDuQ7qUmnXKjorxIsYHzID1_BjYN1Y8AkXjfN-iDi-fLayipWSSpSflAsUybXXp_Pr9lpttNxw_y7ScEHQxQgrk8Qi9Y2b_p4" />
+                        </div>
+                    </div>
+                </div>
+                <!-- Right: Layanan Bantuan Bapenda -->
+                <div class="col-lg-5">
+                    <div class="card-sipkd p-4 h-100 d-flex flex-column justify-content-between gap-3">
+                        <div>
+                            <h2 class="font-jakarta fw-bold fs-5 mb-1" style="color: var(--sipkd-on-surface);">Layanan
+                                Bantuan Bapenda</h2>
+                            <span class="small text-secondary">Senin – Jumat 08:00 – 15:30 WIB</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <a class="help-btn-tile teal" href="#">
+                                    <i class="bi bi-whatsapp fs-5" style="color: var(--sipkd-teal);"></i>
+                                    <span class="fw-semibold" style="font-size: 0.76rem;">WhatsApp CS</span>
+                                </a>
+                            </div>
+                            <div class="col-4">
+                                <a class="help-btn-tile" href="#">
+                                    <i class="bi bi-telephone fs-5" style="color: var(--sipkd-navy);"></i>
+                                    <span class="fw-semibold" style="font-size: 0.76rem;">Call 1500-PAD</span>
+                                </a>
+                            </div>
+                            <div class="col-4">
+                                <a class="help-btn-tile" href="#">
+                                    <i class="bi bi-journal-text fs-5" style="color: var(--sipkd-navy);"></i>
+                                    <span class="fw-semibold" style="font-size: 0.76rem;">Perda &amp; Tarif</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="small text-secondary" style="font-size: 0.74rem;">
+                            Versi openSIPKD v4.8.2 GovTech • Ketentuan Layanan
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
-        <div class="col-sm-6">
-            <img class="powered" src="${home}/static/img/bootstrap.png" alt=""> <a href="http://getbootstrap.com">Bootstrap</a><br>
-            <img class="powered" src="${home}/static/img/smartadmin.png" alt=""> <a href="https://github.com/kalichaudhary/SmartAdmin">Smart Admin</a><br>
-            <img class="powered" src="${home}/static/img/postgree.png" alt=""> <a href="http://postgresql.org">Postgres SQL</a>
+    </main>
+    <!-- Footer -->
+    <footer class="mt-4 py-4" style="background-color: var(--sipkd-surface-low);">
+        <div
+            class="container-xl px-3 px-lg-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 small text-secondary">
+            <span>© 2025 openSIPKD — Badan Pendapatan Daerah. Seluruh hak cipta dilindungi.</span>
+            <span>Portal Layanan Keuangan &amp; Pajak Daerah</span>
         </div>
-        <div class="clearfix"></div>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
-<script metal:fill-slot="scripts">
-$( ".module a" ).each(function() {
-    var modul = $(this);
-    var modulenm = modul.attr('icon');
-    $.ajax({
-        url:'${home}/static/icon/'+ modulenm+'.png',
-        type:'HEAD',
-        error: function()
-        {
-          modul.find('img.icon-modul').attr('src','${home}/static/icon/default.png');
-        },
-    });
-});
-</script>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('quickSearchForm');
+            const input = document.getElementById('quickSearchInput');
+            const resultBox = document.getElementById('quickSearchResult');
+            const resultText = document.getElementById('quickSearchText');
+            const chips = document.querySelectorAll('.quick-chip');
+
+            chips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    input.value = chip.getAttribute('data-fill') || '';
+                    input.focus();
+                });
+            });
+
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const val = input.value.trim();
+                    if (!val) return;
+                    resultText.textContent = 'Memeriksa data untuk: ' + val;
+                    resultBox.classList.remove('d-none');
+                });
+            }
+        })();
+    </script>
+</body>
+
 </html>

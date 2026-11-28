@@ -205,33 +205,10 @@ class _Group(GroupMixin, CommonModel):
 class Group(_Group, Base, DefaultModel):
     pass
 
-
-class _User(UserMixin, BaseModel, CommonModel):
-    db_session = None
-    __table_args__ = TABLE_ARGS
-
-    last_login_date = Column(DateTime(timezone=True), nullable=True)
-    registered_date = Column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow
-    )
-    # security_code_date = Column(DateTime(timezone=True),
-    #                             default=datetime(2000, 1, 1,
-    #                                              tzinfo=pytz.timezone(
-    #                                                  'Asia/Jakarta')),
-    #                             server_default="2000-01-01 01:01+7",
-    #                             )
-    # security_code_date = Column(TIMESTAMP(timezone=True))
-    security_code_date = Column(ForceUTCDatetime)
-    api_key = Column(String(256))
-    partner_id = Column(Integer)  # , ForeignKey(Partner.id))
-    company_id = Column(Integer)  # , ForeignKey(Partner.id))
-    session_id = Column(String(256))
-    multi_device = Column(SmallInteger)
-    # partners = relationship(Partner, backref=backref('users'))
-
+class UserModel():
     def _get_password(self):
-        return self._password
-
+            return self._password
+    
     def _set_password(self, password):
         self._password = UserService.set_password(self, password)
 
@@ -297,6 +274,30 @@ class _User(UserMixin, BaseModel, CommonModel):
                 if gp.perm_name not in perm_names:
                     perm_names.append(gp.perm_name)
         return perm_names
+     
+class _User(UserModel, UserMixin, BaseModel, CommonModel):
+    db_session = None
+    __table_args__ = TABLE_ARGS
+
+    last_login_date = Column(DateTime(timezone=True), nullable=True)
+    registered_date = Column(
+        DateTime(timezone=True), nullable=False, default=datetime.utcnow
+    )
+    # security_code_date = Column(DateTime(timezone=True),
+    #                             default=datetime(2000, 1, 1,
+    #                                              tzinfo=pytz.timezone(
+    #                                                  'Asia/Jakarta')),
+    #                             server_default="2000-01-01 01:01+7",
+    #                             )
+    # security_code_date = Column(TIMESTAMP(timezone=True))
+    security_code_date = Column(ForceUTCDatetime)
+    api_key = Column(String(256))
+    partner_id = Column(Integer)  # , ForeignKey(Partner.id))
+    company_id = Column(Integer)  # , ForeignKey(Partner.id))
+    session_id = Column(String(256))
+    multi_device = Column(SmallInteger)
+    # partners = relationship(Partner, backref=backref('users'))
+
 
     @classmethod
     def get_by_objek(cls, user: object):

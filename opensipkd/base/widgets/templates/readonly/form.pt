@@ -9,7 +9,7 @@
               ajax_options ajax_options|field.ajax_options;
               formid formid|field.formid;
               method method|field.method;" tal:attributes="style style;
-                  class css_class;" id="${formid}" method="${method}" enctype="multipart/form-data"
+                  class string:${css_class} deform-readonly-form;" id="${formid}" method="${method}" enctype="multipart/form-data"
   accept-charset="utf-8" i18n:domain="deform">
 
   <fieldset class="deform-form-fieldset">

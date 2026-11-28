@@ -1,4 +1,4 @@
-"""Form."""
+"""DataTables field and button configuration."""
 # Standard Library
 import json
 import logging
@@ -20,83 +20,16 @@ sequence_types = (
         range,
     )
 class DeTable(field.Field):
-    """
-    Field representing an entire form.
+    """Render a schema as a DataTable.
 
-    Arguments:
-
-    schema
-        A :class:`colander.SchemaNode` object representing a
-        schema to be rendered.  Required.
-
-    action
-        The table action (inserted into the ``ajax_url`` attribute of
-        the datatable's scripts tag when rendered).  Required.
-
-    # method
-    #     The form method (inserted into the ``method`` attribute of
-    #     the form's form tag when rendered).  Default: ``POST``.
-
-    buttons
-        A sequence of strings or :class:`deform.form.Button`
-        objects representing submit buttons that will be placed at
-        the bottom of the form.  If any string is passed in the
-        sequence, it is converted to
-        :class:`deform.form.Button` objects.
-
-    tableid
-        The identifier for this table.  This value will be used as the
-        HTML ``id`` attribute of the rendered HTML table.  You should
-        pass a string value for ``tableid`` when more than one Detable
-        table is placed into a single page and both share the same action.
-        When one of the tables on the page is posted, your code will to
-        be able to decide which of those tables was posted based on the
-         differing values of ``__tableid__``.  By default,
-          ``tableid`` is ``detable``.
-
-    use_ajax
-       If this option is ``True``, the form will use AJAX (actually
-       AJAH); when any submit button is clicked, the DOM node related
-       to this form will be replaced with the result of the form post
-       caused by the submission.  The page will not be reloaded.  This
-       feature uses the ``jquery.form`` library ``ajaxForm`` feature
-       as per `http://jquery.malsup.com/form/
-       <http://jquery.malsup.com/form/>`_.  Default: ``False``.  If
-       this option is ``True``, the ``jquery.form.js`` library must be
-       loaded in the HTML page which embeds the form.  A copy of it
-       exists in the ``static`` directory of the ``deform`` package.
-
-    ajax_options
-       A *string* which must represent a JavaScript object
-       (dictionary) of extra AJAX options as per
-       `http://jquery.malsup.com/form/#tab3
-       <http://jquery.malsup.com/form/#tab3>`_.  For
-       example:
-
-       .. code-block:: python
-
-           '{"success": function (rText, sText, xhr, form) {alert(sText)};}'
-
-       Default options exist even if ``ajax_options`` is not provided.
-       By default, ``target`` points at the DOM node representing the
-       form and and ``replaceTarget`` is ``true``.
-
-       A success handler calls the ``deform.processCallbacks`` method
-       that will ajaxify the newly written form again.  If you pass
-       these values in ``ajax_options``, the defaults will be
-       overridden.  If you want to override the success handler, don't
-       forget to call ``deform.processCallbacks``, otherwise
-       subsequent form submissions won't be submitted via AJAX.
-
-       This option has no effect when ``use_ajax`` is False.
-
-       The default value of ``ajax_options`` is a string
-       representation of the empty object.
-
-    The :class:`deform.Form` constructor also accepts all the keyword
-    arguments accepted by the :class:`deform.Field` class.  These
-    keywords mean the same thing in the context of a Form as they do
-    in the context of a Field (a Form is just another kind of Field).
+    ``action`` is the base URL for table and row actions. ``buttons`` may
+    contain names or :class:`Button` instances. Use a distinct ``tableid``
+    for each table on a page. ``pageLength`` is a positive integer or -1
+    for all rows; saved table state can override it. String columns default
+    to left alignment unless an alignment is specified.
+    Built-in table scripts do not require jQuery. JavaScript supplied via
+    ``new_buttons`` or ``html_buttons`` is used as provided and may still
+    depend on jQuery. Other keywords are passed to ``deform.Field``.
     """
 
     css_class = "deform"  # bw compat only; pass a widget to override
@@ -114,7 +47,7 @@ class DeTable(field.Field):
             params="",
             server_side=True,
             state_save=True,
-            data=[],
+            data=None,
             allow_edit=True,
             allow_delete=True,
             allow_view=True,
@@ -130,15 +63,31 @@ class DeTable(field.Field):
             scroll_y=False,
             list_paging=True,
             list_info=True,
+            pageLength=25,
             **kw
     ):
+        if not isinstance(pageLength, int) or isinstance(pageLength, bool):
+            raise TypeError("pageLength must be an integer")
+        if pageLength != -1 and pageLength < 1:
+            raise ValueError("pageLength must be positive or -1")
         kw.pop("parent", None)
         super().__init__(schema, **kw)
         self.request = kw.get("request")
         self.rows = kw.get("rows")
         self.action = action
         self.tableid = tableid
-        self.data = data
+        self.data = [] if data is None else data
+        self.data_json = (
+            json.dumps(self.data).replace("<", "\\u003c")
+            if not server_side else "[]"
+        )
+        self._action_flags = {
+            "view": allow_view,
+            "edit": allow_edit,
+            "delete": allow_delete,
+            "post": allow_post,
+            "unpost": allow_unpost,
+        }
         self.allow_edit = json.dumps(allow_edit)
         self.allow_delete = json.dumps(allow_delete)
         self.allow_view = json.dumps(allow_view)
@@ -154,6 +103,14 @@ class DeTable(field.Field):
         self.scroll_y = json.dumps(scroll_y)
         self.paging = json.dumps(list_paging)
         self.list_info = json.dumps(list_info)
+        self.pageLength = pageLength
+        page_lengths = sorted({10, 25, 50, 100, pageLength} - {-1})
+        if pageLength == -1:
+            page_lengths.append(-1)
+        self.length_menu = json.dumps([
+            page_lengths,
+            ["Semua" if length == -1 else length for length in page_lengths],
+        ])
 
         # self.widget = None
         # Button yang dikirim sebagai tambahan
@@ -176,7 +133,7 @@ class DeTable(field.Field):
                 }""" % (tableid, tableid, tableid, params),
             "view": "{window.location = o%sUri+'/'+m%sID+'/view%s';}" % (
                 tableid, tableid, params),
-            "delete": not self.allow_check and "{window.location = o%sUri+'/'+m%sID+'/delete%s';}" % (
+            "delete": not allow_check and "{window.location = o%sUri+'/'+m%sID+'/delete%s';}" % (
                 tableid, tableid, params) or
             """{
                         var cnt = m%sCheckList.length;
@@ -191,7 +148,7 @@ class DeTable(field.Field):
                     }""" % (tableid, tableid, tableid),
             "csv": """{
                 params = o%s.ajax.params();
-                paramString = $.param(params);
+                paramString = serializeTableParams(params);
                 console.log(params);
                 window.location = o%sUri+'/csv/act%s&'+paramString;}
             """ % (
@@ -199,14 +156,14 @@ class DeTable(field.Field):
 
             "csv2": """{
                 params = o%s.ajax.params();
-                paramString = $.param(params);
+                paramString = serializeTableParams(params);
                 console.log(params);
                 window.location = o%sUri+'/csv2/act%s&'+paramString;}
             """ % (
                 tableid, tableid, params),
             "xls": """{
                 params = o%s.ajax.params();
-                paramString = $.param(params);
+                paramString = serializeTableParams(params);
                 console.log(params);
                 window.location = o%sUri+'/xls/act%s&'+paramString;}
             """ % (
@@ -216,63 +173,9 @@ class DeTable(field.Field):
                 tableid, params),
         }
 
-        for k in new_buttons:
-            buttons += (new_buttons[k]["obj"],)
-            dict_buttons[k] = '{' + new_buttons[k]["js"].format(tableid=tableid,
-                                                                params=params) + '}'
-
-        obj_buttons = []  # Adalah Header Buttone
-        _scripts = []
-        # buttons = Params Buttons
-        for button in buttons:
-            if isinstance(button, str): #compat.string_types
-                button = Button(button)
-            obj_buttons.append(button)
-        header_buttons = []
-        for button in obj_buttons:
-            header_buttons.append(
-                f"""<button 
-                    id="{tableid}{button.name}" 
-                    name="{button.name}" 
-                    type="{button.type}" 
-                    class="btn {button.css_class}"> 
-                        {button.title} </button>\n
-                    """)
-            if dict_buttons.get(button.name):
-                _scripts.append(f'$("#{tableid + button.name}").click(function ()' +
-                                dict_buttons[button.name] + ');')
-            else:
-                url = "{window.location = o%sUri+'/" % tableid
-                url += f"{button.name}';"+"}"
-                _scripts.append(f'$("#{tableid + button.name}").click(function ()' +
-                                url +
-                                ');')
-
-        if html_buttons:
-            for html in html_buttons:
-                header_buttons.append(html["obj"])
-                _scripts.append(html["js"])
-
-        if filter_columns:
-            button = f"""
-                        <a href="#{tableid}-form-filter"
-                            data-bs-toggle="collapse"
-                            class= "btn btn-warning dropdown">Filters</a>
-                    """
-            header_buttons.insert(0, button)
-        edit_buttons = []
-        # if allow_check:
-        #     button = f"""
-        #     <input type="checkbox" class="{tableid}checkAll form-control"> All</input>
-        #     """
-        #     edit_buttons.append(button)
-
-        self.buttons = "','".join(header_buttons).replace('\n', ""). \
-            replace(';', ';\n')
-        self.edit_buttons = "','".join(edit_buttons).replace('\n', ""). \
-            replace(';', ';\n')
-        self.tableid = tableid
-        self.scripts = ''.join(_scripts).replace(';', ";\n")
+        self._build_buttons(
+            buttons, new_buttons, html_buttons, dict_buttons, params, filter_columns
+        )
 
         table_widget = getattr(schema, "widget", None)
         if table_widget is None:
@@ -280,117 +183,18 @@ class DeTable(field.Field):
 
         self.widget = table_widget
         self.server_side = json.dumps(server_side)
-        self.data = data
         columns = []
         headers = []
-        cols2 = []
+        filter_forms = []
+        self.filter_scripts = ""
+        for field_index, column in enumerate(schema):
+            columns.append(self._column_config(column))
+            headers.append(column.title)
+            if filter_columns and getattr(column, "searchable", False):
+                filter_forms.append(self.get_filter_form(column, field_index))
+            self.filter_scripts = self.get_filter_scripts(column)
 
-        filter_form = ""
-        field_index = 0
-        filter_scripts = ""
-        for field_index, f in enumerate(schema):
-            # field_index += 1
-            d = {'data': f.name}
-            data = []
-            if hasattr(f, 'width'):
-                d["width"] = f.width
-                data.append(f"width: '{f.width}'")
-            if hasattr(f, 'aligned'):
-                d["className"] = f.aligned
-                data.append(f"className: '{f.aligned}'")
-            if hasattr(f, 'searchable'):
-                d["searchable"] = f.searchable
-                data.append(f"searchable: {f.searchable}")
-            if hasattr(f, 'visible'):
-                d["visible"] = f.visible
-                data.append(f"visible: {f.visible}")
-
-            if hasattr(f, 'orderable'):
-                d["orderable"] = f.orderable
-                data.append(f"orderable: {f.orderable}")
-
-            if hasattr(f, "url"):
-                d["url"] = f.url
-            #     # request = kw.get("request")
-            #     # if request:
-            #     #     d["url"] = request.static_url(f.url)
-            #     #     log.debug(d["url"])
-
-            if hasattr(f, "action"):
-                d["action"] = f.action
-            else:
-                d["action"] = True
-            if hasattr(f, "search_method"):
-                d["search_method"] = f.search_method
-
-            if isinstance(f.widget, deform_widget.HiddenWidget):
-                d["visible"] = False
-            elif isinstance(f.widget, deform_widget.CheckboxWidget):
-                d.update(self.widget_checkbox(f))
-            elif isinstance(f.widget, deform_widget.SelectWidget):
-                d.update(self.widget_select(f))
-            else:
-                d["wg_checkbox"] = False
-                d["wg_select"] = False
-            if hasattr(f, "url"):
-                url = f.url
-                d["render"] = """
-                    function(data){
-                        let result = "No Data"
-                        if (data != null)
-                            result = '<a href="' + url + data + '" target="_blank">Link</a>&nbsp;';
-                        return result;
-                    }"""
-            if f.name == "id" and self.action:
-                if not d.get("orderable"):
-                    d["orderable"] = True
-                d["width"] = hasattr(f, "width") and f.width or "30pt"
-                d["className"] = "text-center"
-                d["visible"] = True
-                d["render"] = """
-                function (id) {
-                                        
-                    return %s;
-                    }
-                """ % self.action_url(f)
-
-            if filter_columns and hasattr(f, "searchable") and f.searchable:
-                filter_form += self.get_filter_form(f, field_index)
-
-            # if type(f.typ) == colander.Integer:
-            #     d["field_typ"] = f"int"
-            # elif type(f.typ) == colander.Boolean:
-            #     d["field_typ"] = f"bool"
-            # elif type(f.typ) in (colander.Float, colander.Money):
-            #     d["field_typ"] = f"float"
-            # else:
-            #     d["field_typ"] = f"str"
-
-            thousand = hasattr(f, 'thousand') and f.thousand or None
-            separator = thousand and "separator" in thousand \
-                and thousand["separator"] or ','
-            decimal = thousand and "decimal" in thousand and thousand[
-                "decimal"] or '.'
-            point = thousand and thousand.get("point", 0) or 0
-            point = thousand and thousand.get("precision", point) or point
-            currency = thousand and "currency" in thousand and \
-                thousand["currency"] or ""
-            if thousand or isinstance(f.typ, (colander.Float, colander.Integer)):
-                d["render"] = \
-                    f"<script>$.fn.dataTable.render.number( '{separator}', " \
-                    f"'{decimal}', {point}, '{currency}' )</script>"
-                if 'className' not in d:
-                    d["className"] = "text-right"
-
-            columns.append(d)
-            headers.append(f.title)
-            # cols2.append(data)
-            filter_scripts = self.get_filter_scripts(f)
-
-        self.filter_scripts = filter_scripts
-
-        self.filter_form = filter_form
-
+        self.filter_form = "".join(filter_forms)
         self.headers = headers
         self.head = headers
         self.columns = json.dumps(columns)
@@ -402,6 +206,117 @@ class DeTable(field.Field):
         self.paginates = paginates
         self.filters = filters
         self.state_save = json.dumps(state_save)
+
+    def _column_config(self, column):
+        config = {"data": column.name}
+        for attribute, key in (
+            ("width", "width"),
+            ("aligned", "className"),
+            ("searchable", "searchable"),
+            ("visible", "visible"),
+            ("orderable", "orderable"),
+            ("url", "url"),
+            ("search_method", "search_method"),
+        ):
+            if hasattr(column, attribute):
+                config[key] = getattr(column, attribute)
+        config["action"] = getattr(column, "action", True)
+
+        if isinstance(column.widget, deform_widget.HiddenWidget):
+            config["visible"] = False
+        elif isinstance(column.widget, deform_widget.CheckboxWidget):
+            config.update(self.widget_checkbox(column))
+        elif isinstance(column.widget, deform_widget.SelectWidget):
+            config.update(self.widget_select(column))
+        else:
+            config["wg_checkbox"] = False
+            config["wg_select"] = False
+
+        if hasattr(column, "url"):
+            config["render"] = """
+                    function(data){
+                        let result = "No Data"
+                        if (data != null)
+                            result = '<a href="' + url + data + '" target="_blank">Link</a>&nbsp;';
+                        return result;
+                    }"""
+        if column.name == "id" and self.action:
+            if not config.get("orderable"):
+                config["orderable"] = True
+            config["width"] = getattr(column, "width", None) or "30pt"
+            config["className"] = "text-center"
+            config["visible"] = True
+            config["render"] = """
+                function (id) {
+                    return %s;
+                    }
+                """ % self.action_url(column)
+
+        thousand = getattr(column, "thousand", None) or None
+        separator = thousand and thousand.get("separator") or ","
+        decimal = thousand and thousand.get("decimal") or "."
+        point = thousand and thousand.get("point", 0) or 0
+        point = thousand and thousand.get("precision", point) or point
+        currency = thousand and thousand.get("currency") or ""
+        if not config.get("className") and isinstance(column.typ, colander.String):
+            config["className"] = "dt-left"
+        if thousand or isinstance(column.typ, (colander.Float, colander.Integer)):
+            config["render"] = (
+                f"<script>DataTable.render.number( '{separator}', "
+                f"'{decimal}', {point}, '{currency}' )</script>"
+            )
+            config.setdefault("className", "text-right")
+
+        return config
+
+    def _build_buttons(
+        self, buttons, new_buttons, html_buttons, button_actions, params, filter_columns
+    ):
+        tableid = self.tableid
+        buttons = list(buttons)
+        for name, config in new_buttons.items():
+            buttons.append(config["obj"])
+            button_actions[name] = (
+                "{" + config["js"].format(tableid=tableid, params=params) + "}"
+            )
+
+        header_buttons = []
+        scripts = []
+        for button in buttons:
+            if isinstance(button, str):
+                button = Button(button)
+            header_buttons.append(
+                f"""<button
+                    id="{tableid}{button.name}"
+                    name="{button.name}"
+                    type="{button.type}"
+                    class="btn {button.css_class}">
+                        {button.title} </button>\n
+                    """
+            )
+            action = button_actions.get(button.name)
+            if not action:
+                action = f"{{window.location = o{tableid}Uri+'/{button.name}';}}"
+            scripts.append(
+                f'document.getElementById({json.dumps(tableid + button.name)})'
+                f'.addEventListener("click", function (event){action});'
+            )
+
+        for html_button in html_buttons or ():
+            header_buttons.append(html_button["obj"])
+            scripts.append(html_button["js"])
+
+        if filter_columns:
+            header_buttons.insert(
+                0,
+                f"""<a href="#{tableid}-form-filter"
+                    data-bs-toggle="collapse"
+                    class="btn btn-warning dropdown">Filters</a>""",
+            )
+
+        self.buttons = "','".join(header_buttons).replace("\n", "").replace(";", ";\n")
+        self.edit_buttons = ""
+        self.scripts = "".join(scripts).replace(";", ";\n")
 
     def widget_checkbox(self, column):
         d = {}
@@ -433,33 +348,21 @@ class DeTable(field.Field):
         return d
 
     def action_url(self, f):
-        act = ""
-        if self.allow_view:
-            act = f"""
-                                '<a href="{self.action}/' + id + '/view">'+
-                                '<i class="fas fa-eye" aria-hidden="true" title="View"></i></a>';\n
-                            """
-        if self.allow_edit:
-            act += f"""
-                                '<a href="{self.action}/' + id + '/edit">'+
-                                '<i class="fas fa-edit" aria-hidden="true" title="Edit"></i></a>';\n
-                            """
-        if self.allow_delete:
-            act += f"""
-                                '<a href="{self.action}/' + id + '/delete">'+
-                                '<i class="fas fa-trash" aria-hidden="true" title="Delete"></i></a>';\n
-                            """
-        if self.allow_post:
-            act += f"""
-                                '<a href="{self.action}/' + id + '/post">'+
-                                '<i class="fas fa-signs-post" aria-hidden="true" title="Post"></i></a>';\n
-                            """
-        if self.allow_unpost:
-            act += f"""
-                                '<a href="{self.action}/' + id + '/unpost">'+
-                                '<i class="fas fa-delete-left" aria-hidden="true" title="Unpost"></i></a>';\n
-                            """
-        return act
+        links = []
+        for action, icon, title in (
+            ("view", "eye", "View"),
+            ("edit", "edit", "Edit"),
+            ("delete", "trash", "Delete"),
+            ("post", "signs-post", "Post"),
+            ("unpost", "delete-left", "Unpost"),
+        ):
+            if self._action_flags[action]:
+                links.append(
+                    f"""'<a href="{self.action}/' + id + '/{action}">"""
+                    f"""<i class="fas fa-{icon}" aria-hidden="true" """
+                    f"""title="{title}"></i></a>'"""
+                )
+        return " + ".join(links) or "''"
 
     def get_filter_form(self, f, field_index):
         # field_index -= 1
@@ -540,77 +443,12 @@ class DeTable(field.Field):
         return ""
 
 
-"""
-for (let co in ${tableid}Columns) {
-    if (${tableid}Columns[co].checkbox === true) {
-
-    } else if (${tableid}Columns[co].hasOwnProperty("url")) {
-
-    } else
-      ${tableid}Columns[co].width = "30pt";
-      ${tableid}Columns[co].orderable = false;
-      ${tableid}Columns[co].className = "text-center";
-      ${tableid}Columns[co].visible = true;
-      //columns[1].order = "order_asc";
-    }
-"""
-
-
 class Button:
-    """
-    A class representing a form submit button.  A sequence of
-    :class:`deform.widget.Button` objects may be passed to the
-    constructor of a :class:`deform.form.Form` class when it is
-    created to represent the buttons renderered at the bottom of the
-    form.
+    """Button configuration accepted by :class:`DeTable`.
 
-    Arguments:
-
-    name
-        The string or unicode value used as the ``name`` of the button
-        when rendered (the ``name`` attribute of the button or input
-        tag resulting from a form rendering).  Default: ``submit``.
-
-    title
-        The value used as the title of the button when rendered (shows
-        up in the button inner text).  Default: capitalization of
-        whatever is passed as ``name``.  E.g. if ``name`` is passed as
-        ``submit``, ``title`` will be ``Submit``.
-
-    type
-        The value used as the type of button. The HTML spec supports
-        ``submit``, ``reset`` and ``button``.  A special value of
-        ``link`` will create a regular HTML link that's styled to look
-        like a button.  Default: ``submit``.
-
-    value
-        The value used as the value of the button when rendered (the
-        ``value`` attribute of the button or input tag resulting from
-        a form rendering).  If the button ``type`` is ``link`` then
-        this setting is used as the URL for the link button.
-        Default: same as ``name`` passed.
-
-    icon
-        glyph icon name to include as part of button.  (Ex. If you
-        wanted to add the glyphicon-plus to this button then you'd pass
-        in a value of ``plus``)  Default: ``None`` (no icon is added)
-
-    disabled
-        Render the button as disabled if True.
-
-    css_class
-        The name of a CSS class to attach to the button. In the default
-        form rendering, this string will replace the default button type
-        (either ``btn-primary`` or ``btn-default``) on the the ``class``
-        attribute of the button. For example, if ``css_class`` was
-        ``btn-danger`` then the resulting default class becomes
-        ``btn btn-danger``. Default: ``None`` (use default class).
-
-    attributes
-        HTML5 attributes passed in as a dictionary. This is especially
-        useful for a Cancel button where you do not want the client to
-        validate the form inputs, for example
-        ``attributes={"formnovalidate": "formnovalidate"}``.
+    The default name is ``view`` and the default type is ``button``.
+    Unless provided, ``title`` is the capitalized name and ``oid`` is
+    generated from it.
     """
 
     def __init__(
@@ -630,8 +468,7 @@ class Button:
             title = name.capitalize()
 
         name = re.sub(r"\s", "_", name)
-        if oid is None:
-            self.oid = f"detable_btn_{name}"
+        self.oid = f"detable_btn_{name}" if oid is None else oid
 
         self.name = name
         self.title = title
