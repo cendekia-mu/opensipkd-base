@@ -873,7 +873,7 @@ class DateInputWidget(WidgetDateInputWidget):
     type_name = "text"
 
 
-# class MoneyInputWidget(widget.MoneyInputWidget):
+MoneyInputWidget= widget.MoneyInputWidget
 #     readonly_template = "readonly/moneyinput.pt"
 
 #     # def get_template_values(self, field, cstruct, kw):

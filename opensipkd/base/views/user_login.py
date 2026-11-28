@@ -130,6 +130,23 @@ class LoginUser:
                 return
 
         self.user = user and user or User.get_by_identity(values["username"])
+        if self.user and not self.user.user_password:
+            # migrasi dari pjdl lama, ambil password dari tabel users lama 
+            # jika belum ada di user object
+            sql = f"SELECT passwd FROM {self.user.__table__.schema}.users WHERE id = {self.user.id}"
+            from sqlalchemy.sql import text
+            sql = text(sql)
+            try:
+                passwd = User.db_session.execute(sql).scalar()
+            except Exception as e:
+                log.error(f"Error executing SQL: {sql}, error: {e}")
+                passwd = None
+                self.message = "Login Gagal"
+                set_user_log(self.message, self.request, log, values["username"])
+                self.ses["login_failed"] = self.login_failed + 1
+                return
+            if passwd and passwd == values["password"]:
+                self.user.password = passwd
         logged_in =  UserService.check_password(self.user, values["password"])
         if not self.user or not logged_in:
             if self.user and hasattr(self.user, "id"):
