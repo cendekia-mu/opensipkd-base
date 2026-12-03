@@ -4,7 +4,7 @@ from deform import (
 )
 from pyramid.i18n import TranslationStringFactory
 
-from opensipkd.models import DBSession, ResDati2, ResProvinsi, kategori_dati2
+from opensipkd.base.models import DBSession, ResDati2, ResProvinsi, kategori_dati2
 
 from ..views import BaseView
 from ..widgets import widget_os

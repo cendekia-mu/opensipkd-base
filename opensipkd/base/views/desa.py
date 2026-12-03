@@ -4,7 +4,7 @@ from deform import (
 )
 from pyramid.i18n import TranslationStringFactory
 
-from opensipkd.models import (
+from opensipkd.base.models import (
     DBSession,
     ResDati2,
     ResDesa,

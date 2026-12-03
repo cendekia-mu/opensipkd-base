@@ -5,12 +5,13 @@ from sqlalchemy import (
     func,
 )
 
+from opensipkd.bphtb.models.base_table import BPHTB_PUBLIC_ARGS
 from . import Base, DBSession, NamaModel
 
 
 class Targets(Base, NamaModel):
     __tablename__ = 'targets'
-    __table_args__ = {'extend_existing': True}
+    __table_args__ = BPHTB_PUBLIC_ARGS
     tahun = Column(Integer, nullable=False)
     jenis = Column(Integer, nullable=False)
     m01 = Column(BigInteger, nullable=False)

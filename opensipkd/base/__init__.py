@@ -406,9 +406,10 @@ def main(global_config, **settings):
         try:
             import oracledb # pylint: disable=import-outside-toplevel
             oracledb.init_oracle_client(lib_dir=settings.get("lib_dir"))
-            # Apply the global configuration handler to your connection pool
             oracledb.defaults.outputtypehandler = datetime_output_handler
             _logging.debug("oracledb initialized")
+        except ImportError as e:
+            _logging.error(str(e))
         except ValueError as e:
             _logging.error(str(e))
         except TypeError as e:
