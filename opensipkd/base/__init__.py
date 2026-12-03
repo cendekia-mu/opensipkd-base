@@ -2,6 +2,7 @@ import csv
 import datetime
 import decimal
 import importlib
+from importlib.util import find_spec
 import json
 import locale
 import logging
@@ -355,6 +356,10 @@ def init_db(settings):
 
 def datetime_output_handler(cursor, name, default_type, size, precision, scale):
     """Intercepts Oracle TSTZ data types and returns them with tzinfo intact."""
+    if find_spec("oracledb") is None:
+        _logging.debug("oracledb is not installed; using the default output handler")
+        return None
+
     # DB_TYPE_TIMESTAMP_TZ handles Oracle's 'TIMESTAMP WITH TIME ZONE'
     import oracledb
     if default_type == oracledb.DB_TYPE_TIMESTAMP_TZ:
@@ -413,6 +418,22 @@ def main(global_config, **settings):
         except ValueError as e:
             _logging.error(str(e))
         except TypeError as e:
+            _logging.error(str(e))
+        except Exception as e:
+            _logging.error(str(e))
+
+        try:
+            import cx_Oracle # pylint: disable=import-outside-toplevel
+            cx_Oracle.init_oracle_client(lib_dir=settings.get("lib_dir"))
+            cx_Oracle.defaults.outputtypehandler = datetime_output_handler
+            _logging.debug("cx_Oracle initialized")
+        except ImportError as e:
+            _logging.error(str(e))
+        except ValueError as e:
+            _logging.error(str(e))
+        except TypeError as e:
+            _logging.error(str(e))
+        except Exception as e:
             _logging.error(str(e))
 
     locale.setlocale(locale.LC_ALL, settings['localization'])

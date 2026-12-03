@@ -47,7 +47,8 @@ class ListSchema(colander.Schema):
         colander.String(), width="120px", field="registered_date", searchable=False
     )
     multi_device = colander.SchemaNode(
-        colander.Integer(), width=50, widget=widget.CheckboxWidget(), searchable=False
+        colander.Integer(), width=50, widget=widget.CheckboxWidget(), 
+        searchable=False,
     )
 
     def after_bind(self, node, kw):
