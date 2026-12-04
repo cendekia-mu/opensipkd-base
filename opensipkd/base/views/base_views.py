@@ -145,6 +145,7 @@ class BaseView:
         # log.debug("X-Forwarded-Server %s", request.server_name)
 
         self.ses = self.req.session
+        self.user = self.req.user
         self.table = Table
         self.db_session = DBSession
         self.base = Base
@@ -1294,7 +1295,7 @@ class BaseView:
                     # raise Exception(msg) from e
                     values[k] = v
 
-        return self.save(values, self.req.user, row)
+        return self.save(values, self.user, row)
 
     def id_not_found(self, **kwargs):
         msg = f"Data yang dicari Tidak Ditemukan ID:" \
@@ -1410,7 +1411,7 @@ class BaseView:
                     return self.returned_form(form, **kwargs)
 
                 c = dict(controls)
-                self.save_request(c, row)
+                row = self.save_request(c, row)
                 if self.req.is_xhr:
                     return self.resp_xhr({"data": [c]})
 
@@ -1604,7 +1605,7 @@ class BaseView:
             return value["filename"]
 
     def get_partner(self):
-        return Partner.query_email(self.req.user.email).first()
+        return Partner.query_email(self.user.email).first()
 
 
 @colander.deferred

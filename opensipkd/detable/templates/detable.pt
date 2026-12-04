@@ -77,11 +77,11 @@
       color: forestgreen;
     }
     .checked-row {
-      background-color: yellow !important; /* or use box-shadow for newer DT versions */
+      background-color: rgb(79, 79, 2) !important; /* or use box-shadow for newer DT versions */
     }
     /* For modern DataTables (v1.12+) */
     table.dataTable tbody tr.checked-row > * {
-        box-shadow: inset 0 0 0 9999px rgb(255, 255, 0, 0.9) !important; /* Yellow with some opacity */
+        box-shadow: inset 0 0 0 9999px rgb(67, 67, 0) !important; /* Yellow with some opacity */
     }
   </style>
   <script type="text/javascript">
