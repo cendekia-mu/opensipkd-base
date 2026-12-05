@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="${home}/static/v5/bootstrap/css/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="${home}/static/v5/overlayscrollbars/css/overlayscrollbars.min.css" />
     <link rel="stylesheet" href="${home}/static/v5/adminlte/css/adminlte.min.css" />
+
+
     <link rel="stylesheet" href="${home}/static/v5/fas/css/all.min.css" />
 
     <!-- <link href="${home}/static/v3/css/select2.min.css" rel="stylesheet" type="text/css"> -->
@@ -27,7 +29,9 @@
             tal:condition="css_resource[:4]!='http'">
         <link rel="stylesheet" href="${css_resource}" type="text/css" tal:condition="css_resource[:4]=='http'">
     </tal:loop>
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/css/select2.min.css" />
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
     <metal:css define-slot="css_files"></metal:css>
     <link rel="stylesheet" type="text/css" media="screen" href="${home}/static/v5/opensipkd/css/osipkd.css?v=4">
 
@@ -597,6 +601,8 @@
             <script src="${js_resource}" tal:condition="js_resource[:4]=='http'"></script>
 
         </tal:loop>
+
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/js/select2.min.js"></script>
 
         <metal:js define-slot="js_files"></metal:js>
         <!-- Main content -->

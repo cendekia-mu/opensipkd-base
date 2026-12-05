@@ -1,4 +1,11 @@
-<p class="form-control-static" id="${oid|field.oid}">
+<p class="form-control-static" id="${oid|field.oid}" tal:define="oid oid|field.oid;
+                  name name|field.name;
+                  mask_options mask_options|'{}';
+                  style style|field.widget.style;
+                  error_class error_class|field.widget.error_class;
+                  css_class css_class|field.widget.css_class;
+                  style style|field.widget.style|False;
+                  autofocus autofocus|field.autofocus" tal:omit-tag="">
 </p>
 
 <script>
@@ -7,10 +14,7 @@
         function (oid) {
             const rawValue = parseFloat('${cstruct or 0}'.trim());
             const pElement = document.getElementById("${field.oid}");
-            pElement.textContent = rawValue.toLocaleString(navigator.language, {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            });
+            pElement.textContent = rawValue.toLocaleString(navigator.language, ${mask_options});
         }
     );
 </script>

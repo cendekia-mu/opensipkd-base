@@ -5,20 +5,43 @@
                   error_class error_class|field.widget.error_class;
                   css_class css_class|field.widget.css_class;
                   style style|field.widget.style|False;
-                  autofocus autofocus|field.autofocus"
-      tal:omit-tag="">
-    <input type="text" name="${name}" value="${cstruct}"
-           tal:attributes="style style;
+                  autofocus autofocus|field.autofocus" tal:omit-tag="">
+  <input type="text" name="${name}" value="${cstruct}" tal:attributes="style style;
                            class string:form-control ${field.error and error_class or css_class};
                            autofocus autofocus;
                            required field.required and 'required' or None;
-                           attributes|field.widget.attributes|{};"
-           id="${oid}"/>
-    <script type="text/javascript">
-      deform.addCallback(
-         '${oid}',
-         function (oid) {
-            $("#" + oid).maskMoney(${mask_options});
-         });
-    </script>
+                           attributes|field.widget.attributes|{};" id="${oid}" />
+  <script type="text/javascript">
+    deform.addCallback(
+        '${oid}',
+        function (oid) {
+          const inputEl = document.getElementById(oid);
+          if (!inputEl) return;
+
+          // 1. Format nilai awal saat halaman dimuat (onload)
+          const rawValue = parseFloat('${cstruct or 0}'.trim());
+          if (!isNaN(rawValue)) {
+            inputEl.value = rawValue.toLocaleString(navigator.language, ${mask_options});
+          }
+
+          // 2. Format otomatis saat user mengetik
+          inputEl.addEventListener("input", function () {
+            const cleanValue = inputEl.value.replace(/\D/g, '');
+            const numericValue = parseFloat(cleanValue);
+            if (!isNaN(numericValue)) {
+              inputEl.value = numericValue.toLocaleString(navigator.language, ${mask_options});
+            } else {
+              inputEl.value = '';
+            }
+          });
+
+          // 3. Hapus semua titik pemisah ribuan tepat saat form di-submit
+          if (inputEl.form) {
+            inputEl.form.addEventListener("submit", function () {
+              inputEl.value = inputEl.value.replace(/\D/g, '');
+            });
+          }
+        }
+      );
+  </script>
 </span>

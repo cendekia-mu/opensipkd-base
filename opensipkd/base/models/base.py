@@ -176,7 +176,11 @@ class DefaultModel(CommonModel):
             query = query.add_columns(c)
         return query
 
-
+    @classmethod
+    def query_columns(cls, *columns):
+        db_session = cls.db_session
+        query = db_session.query(*columns)
+        return query
 
     @classmethod
     def delete(cls, row_id, db_session=None):

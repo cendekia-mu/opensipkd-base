@@ -228,3 +228,16 @@ input[readonly]:focus {
     white-space: normal !important;
     overflow-wrap: anywhere;
 }
+
+.select2-container--bootstrap-5 .select2-selection--single {
+    display: flex;
+    align-items: center;
+    padding: 0.375rem 2.25rem 0.375rem 0.75rem !important;
+    /* Matches Bootstrap 5 .form-select */
+    min-height: calc(1.5em + 0.75rem + 2px) !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+    line-height: 1.5 !important;
+    padding-left: 0 !important;
+}

@@ -64,8 +64,10 @@ from .common import DataTables
 
 log = logging.getLogger(__name__)
 
-def is_file_upload(val): 
+
+def is_file_upload(val):
     return hasattr(val, 'file') and hasattr(val, 'filename')
+
 
 class SearchMethods(enum.Enum):
     none = 0
@@ -252,7 +254,7 @@ class BaseView:
         self.html_tag_cleaner = True
         # 2026-04-13
         self.use_ajax = False
-        self.renderer = None #2026-10-03
+        self.renderer = None  # 2026-10-03
 
     def init_session(self, request):
         #         # if not request.user:
@@ -478,10 +480,10 @@ class BaseView:
             schema.deserialize(row)
         ajax_options = kwargs.get("ajax_options", "{}")
         if hasattr(self, "renderer") and self.renderer:
-            return Form(schema, buttons=buttons, autocomplete=self.autocomplete, 
-                        use_ajax=self.use_ajax, ajax_options=ajax_options, 
+            return Form(schema, buttons=buttons, autocomplete=self.autocomplete,
+                        use_ajax=self.use_ajax, ajax_options=ajax_options,
                         renderer=self.renderer)
-        return Form(schema, buttons=buttons, autocomplete=self.autocomplete, 
+        return Form(schema, buttons=buttons, autocomplete=self.autocomplete,
                     use_ajax=self.use_ajax, ajax_options=ajax_options)
 
     """    
@@ -585,11 +587,16 @@ class BaseView:
             resources = table.get_widget_resources()
             # resources=dict(css="", js="")
             if is_object:
-                return dict(form=table, scripts="", css=resources["css"],
-                            js=resources["js"])
+                return dict(
+                    form=table, scripts="",
+                    css=list(dict.fromkeys(resources["css"])),
+                    js=list(dict.fromkeys(resources["js"]))
+                )
 
-            return dict(form=table.render(), scripts="", css=resources["css"],
-                        js=resources["js"])
+            return dict(form=table.render(), scripts="",
+                        css=list(dict.fromkeys(resources["css"])),
+                        js=list(dict.fromkeys(resources["js"]))
+                        )
 
         arg = kwargs and kwargs or {}
         arg.update(url=self.list_url, col_defs=self.list_col_defs,
@@ -641,7 +648,7 @@ class BaseView:
                     if isinstance(d.field, str):
                         if d.field == "calculated":
                             continue
-                                                
+
                         columns.append(
                             ColumnDT(getattr(self.table, d.field),
                                      mData=d.name,
@@ -1096,7 +1103,7 @@ class BaseView:
         """
         if self.use_ajax:
             return self.resp_xhr({"data": {"status": "success"}})
-        
+
         return self.route_list(**kwargs)
 
     def get_captcha_url(self):
@@ -1150,7 +1157,7 @@ class BaseView:
             value = self.update_value(value, e.cstruct)
             form.set_appstruct(value)
             kwargs["table"] = table
-            kwargs["error"]=True
+            kwargs["error"] = True
             return self.returned_form(form, **kwargs)
         return dict(c)
 
@@ -1367,7 +1374,7 @@ class BaseView:
             self.bindings = self.get_bindings(row)
 
         form = self.get_form(self.edit_schema, **kwargs)
-        
+
         table = self.get_item_table(parent=row)
         kwargs["table"] = table
         # kwargs["row"]=row
@@ -1482,7 +1489,7 @@ class BaseView:
                 request.session.flash(msg)
             if self.use_ajax or self.req.is_xhr:
                 return self.resp_xhr({"data": {"status": "success"}})
-            
+
             return self.route_list()
         form = self.get_form(
             self.edit_schema, buttons=(btn_delete, btn_cancel))
@@ -1607,6 +1614,14 @@ class BaseView:
     def get_partner(self):
         return Partner.query_email(self.user.email).first()
 
+
+    def dict_update(self, target, source):
+        for key, value in source.items():
+            if isinstance(value, dict) and isinstance(target.get(key), dict):
+                self.dict_update(target[key], value)
+            else:
+                target[key] = value
+        return target
 
 @colander.deferred
 def deferred_status(node, kw):

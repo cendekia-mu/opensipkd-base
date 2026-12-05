@@ -412,7 +412,7 @@ def main(global_config, **settings):
             import oracledb # pylint: disable=import-outside-toplevel
             oracledb.init_oracle_client(lib_dir=settings.get("lib_dir"))
             oracledb.defaults.outputtypehandler = datetime_output_handler
-            _logging.debug("oracledb initialized")
+            _logging.warn("oracledb initialized")
         except ImportError as e:
             _logging.error(str(e))
         except ValueError as e:
@@ -425,8 +425,8 @@ def main(global_config, **settings):
         try:
             import cx_Oracle # pylint: disable=import-outside-toplevel
             cx_Oracle.init_oracle_client(lib_dir=settings.get("lib_dir"))
-            cx_Oracle.defaults.outputtypehandler = datetime_output_handler
-            _logging.debug("cx_Oracle initialized")
+            # cx_Oracle.defaults.outputtypehandler = datetime_output_handler
+            _logging.warn("cx_Oracle initialized")
         except ImportError as e:
             _logging.error(str(e))
         except ValueError as e:

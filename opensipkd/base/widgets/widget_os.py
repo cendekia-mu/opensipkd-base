@@ -873,8 +873,8 @@ class DateInputWidget(WidgetDateInputWidget):
     type_name = "text"
 
 
-MoneyInputWidget= widget.MoneyInputWidget
-#     readonly_template = "readonly/moneyinput.pt"
+class MoneyInputWidget(widget.MoneyInputWidget):
+    readonly_template = "readonly/moneyinput.pt"
 
 #     # def get_template_values(self, field, cstruct, kw):
 #     #     options = json.loads(kw.get("mask_options", "{}"))
