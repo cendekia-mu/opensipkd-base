@@ -5,6 +5,7 @@ from .users import *
 from .departmen import *
 from .partner import *
 from .pegawai import *
+from .rekening import *
 from .targets import *
 from .user_area import *
 from .utils import *
