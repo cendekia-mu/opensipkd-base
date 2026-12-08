@@ -357,8 +357,9 @@ class AddSchema(colander.Schema):
         colander.Integer(),
         label=_("Multi Device"),
         widget=widget.CheckboxWidget(
-            true_val="1", false_val="0", category="structural", missing=colander.drop
+            true_val="1", false_val="0", category="structural"
         ),
+        missing=colander.drop,
     )
     status = colander.SchemaNode(
         colander.String(),

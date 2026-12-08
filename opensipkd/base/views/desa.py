@@ -158,7 +158,7 @@ class Views(BaseView):
     # def view_list(self):
     #     return super(ViewDesa, self).view_list()
 
-    def list_join(self, query):
+    def list_join(self, query, **kwargs):
         return query.outerjoin(ResKecamatan, ResKecamatan.id==ResDesa.kecamatan_id)
 
     # @view_config(route_name='desa-act', renderer='json',

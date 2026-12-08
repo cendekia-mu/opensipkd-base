@@ -139,7 +139,7 @@ class Views(BaseView):
         d["provinsi_id"] = dati2 and dati2.provinsi_id or None
         return d
     
-    def list_join(self, query):
+    def list_join(self, query, **kwargs):
         return query.outerjoin(ResDati2, ResDati2.id == ResKecamatan.dati2_id)
 
     # @view_config(route_name='kecamatan-upload',

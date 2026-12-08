@@ -107,7 +107,7 @@ class Views(BaseView):
     def get_bindings(self, row=None):
         return dict(provinsi_list=ResProvinsi.get_list())
 
-    def list_join(self, query):
+    def list_join(self, query, **kwargs):
         return query.join(ResProvinsi, ResProvinsi.id == ResDati2.provinsi_id)
 
 

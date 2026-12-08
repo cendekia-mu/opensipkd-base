@@ -212,6 +212,7 @@ class PartnerSchema(NamaSchema):
     status = colander.SchemaNode(
         colander.Integer(),
         widget=widget.CheckboxWidget(true_val="1", false_val="0"),
+        missing=0,
         oid="status")
 
     def after_bind(self, schema, kwargs):

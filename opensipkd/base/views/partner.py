@@ -25,11 +25,13 @@ class AddSchema(PartnerSchema):
     is_vendor = colander.SchemaNode(
         colander.Integer(),
         widget=widget.CheckboxWidget(true_val="1", false_val="0"),
+        missing=0,
         oid="is_vendor",
         title="Vendor")
     is_customer = colander.SchemaNode(
         colander.Integer(),
         widget=widget.CheckboxWidget(true_val="1", false_val="0"),
+        missing=0,
         oid="is_customer",
         title="Customer")
     # company_id = colander.SchemaNode(
