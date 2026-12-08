@@ -60,7 +60,7 @@ class PartnerDepartemen(Base, DefaultModel):
 
     @classmethod
     def query_jabatan(cls, partner_id, tanggal):
-        query = self.db_session.query(cls). \
+        query = cls.db_session.query(cls). \
             filter(cls.partner_id == partner_id,
                    tanggal >= cls.mulai,
                    tanggal <= cls.selesai)

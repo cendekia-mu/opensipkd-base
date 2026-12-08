@@ -162,6 +162,17 @@
             color: #ffffff;
         }
 
+        /* Parent arrow: vertically centred, "v" when open */
+        .app-sidebar .sidebar-menu .nav-link:has(.nav-arrow) { display: flex; align-items: center; }
+        .app-sidebar .sidebar-menu .nav-link > p.menu-item-parent {
+            display: flex; align-items: center; flex: 1 1 auto; margin: 0; padding-left: .5rem;
+        }
+        .app-sidebar .sidebar-menu .nav-link .nav-arrow {
+            position: static !important; margin-left: auto; line-height: 1;
+            transform: none !important; animation: none !important;
+        }
+        .app-sidebar .sidebar-menu .menu-open > .nav-link .nav-arrow::before { content: "\f282"; }
+
         .app-sidebar .nav-icon {
             color: rgba(255, 255, 255, 0.8);
             margin-right: 0.5rem;
