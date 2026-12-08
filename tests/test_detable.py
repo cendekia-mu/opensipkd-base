@@ -25,6 +25,35 @@ class DeTableTests(unittest.TestCase):
                 self.assertEqual("mdetableCheckList" in table.scripts, allow_check)
                 self.assertEqual("'/delete?'" in table.scripts, not allow_check)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the action renderer")
+    def test_action_renderer_defaults_and_overrides(self):
+        cases = (
+            ({}, ("/view",)),
+            ({"allow_view": False}, ()),
+            ({"allow_edit": True, "allow_delete": True,
+              "allow_post": True, "allow_unpost": True},
+             ("/view", "/edit", "/delete", "/post", "/unpost")),
+            ({"allow_check": True}, ("checkbox",)),
+        )
+        for options, expected in cases:
+            with self.subTest(options=options):
+                html = DeTable(self.schema, "/items", **options).render()
+                renderer = html.split(
+                    'detableColumns[co].render = function (id, typ, data, setting) {',
+                    1,
+                )[1].split("}else if(detableColumns[co].data==check_field)", 1)[0]
+                script = (
+                    'let detableColumns = [{data: "id"}], co = 0, mtableId = "detable";'
+                    'detableColumns[co].render = function (id, typ, data, setting) {'
+                    + renderer +
+                    'console.log(detableColumns[co].render("42", "display", {id: "42"}));'
+                )
+                result = subprocess.run(
+                    ["node", "-e", script], check=True, capture_output=True, text=True
+                ).stdout
+                for action in ("/view", "/edit", "/delete", "/post", "/unpost", "checkbox"):
+                    self.assertEqual(action in result, action in expected, action)
+
     def test_post_and_unpost_actions_follow_their_own_flags(self):
         for allow_post in (False, True):
             for allow_unpost in (False, True):

@@ -173,6 +173,7 @@
                         <span>${menu['nama']}</span>
                     </a>
                     <a tal:condition="python:menu['children'] and (not menu['permission'] or has_permission(request, menu['permission']))"
+                        tal:attributes="class python:any(route_name in submenu.get('route_name', []) for submenu in menu.get('children', [])) and 'active'"
                         href="#">
                         <i tal:condition="menu['icon']" class="fa fa-lg fa-fw ${menu['icon']}"></i>
                         <span class="menu-item-parent">${menu['nama']}</span>

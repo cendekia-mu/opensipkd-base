@@ -449,8 +449,7 @@
 
                     <!--begin::User Menu Dropdown-->
                     <li tal:condition="not request.user" class="nav-item dropdown user-menu">
-                        <a href="${request.route_url('base-login')}" class="nav-link dropdown-toggle"
-                            data-bs-toggle="dropdown">
+                        <a href="${request.route_url('base-login')}" class="nav-link">
                             <!-- <img src="../assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow"
                                 alt="Alexander Pierce"> -->
                             <i class="bi bi-people"></i>
@@ -541,13 +540,14 @@
                     </ul> -->
                     <tal:block metal:define-slot="navs"></tal:block>
                     <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-                        <li class="nav-item" tal:repeat="menu get_base_menus()">
+                        <li class="nav-item ${route_name in menu['route_name'] and 'active menu-open' or ''}"
+                            tal:repeat="menu get_base_menus()">
                             <a class="nav-link ${route_name in menu['route_name'] and 'active' or ''}"
                                 tal:condition="python:not menu['children'] and (not menu['permission'] or has_permission(request, menu['permission']))"
                                 href="${home}${menu['path']}">
                                 <p>${menu['nama']}</p>
                             </a>
-                            <a class="nav-link ${route_name in menu['route_name'] and 'active' or ''}"
+                            <a class="nav-link ${route_name in menu['route_name'] and 'active' or ''} ${python:any(route_name in submenu.get('route_name', []) for submenu in menu.get('children', [])) and 'active' or ''}"
                                 tal:condition="python:menu['children'] and (not menu['permission'] or has_permission(request, menu['permission']))"
                                 href="#">
                                 <i tal:condition="menu['icon']" class="${menu['icon']}"></i>
@@ -555,7 +555,7 @@
                                 <i class="nav-arrow bi bi-chevron-right"></i>
                             </a>
 
-                            <ul class="nav nav-treeview"
+                            <ul class="nav nav-treeview ${python:any(route_name in submenu.get('route_name', []) for submenu in menu.get('children', [])) and 'show' or ''}"
                                 tal:condition="python:menu['children'] and (not menu['permission'] or has_permission(request, menu['permission']))">
                                 <li class="nav-item ${route_name in submenu['route_name'] and 'menu-open' or ''}"
                                     tal:repeat="submenu menu['children']">

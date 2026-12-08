@@ -502,8 +502,9 @@ class BaseView:
         Remaining keyword arguments are passed to DeTable.
         """
         allow_view = kwargs.pop("allow_view", self.allow_view)
-        allow_edit = kwargs.pop("allow_edit", self.allow_edit)
-        allow_delete = kwargs.pop("allow_delete", self.allow_delete)
+        # Edit and delete live on the view page; row icons only on explicit request
+        allow_edit = kwargs.pop("allow_edit", False)
+        allow_delete = kwargs.pop("allow_delete", False)
         allow_post = kwargs.pop("allow_post", self.allow_post)
         allow_unpost = kwargs.pop("allow_unpost", self.allow_unpost)
         allow_check = kwargs.pop("allow_check", self.allow_check)

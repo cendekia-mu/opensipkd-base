@@ -193,7 +193,7 @@
               return result;
             //</tal:block>
             //<tal:block tal:condition="allow_check=='false'">
-               id = data[${tableid}Columns[co].data];
+              id = data[${tableid}Columns[co].data];
               //<tal:block tal:condition="allow_view=='true'">
                   result += '<a href="${url}/' + id + '/view"><i class="fas fa-sm fa-eye" aria-hidden="true" title="View"></i></a>&nbsp;';
               //</tal:block>
