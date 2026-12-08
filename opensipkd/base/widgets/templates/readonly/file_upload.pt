@@ -1,0 +1,16 @@
+<tal:block tal:define="preview_url cstruct.get('preview_url')|'';
+    style style|field.widget.style;
+    fname cstruct.get('filename')|'';
+    ext fname.rsplit('.', 1)[-1].lower() if fname else '';
+    oid oid|field.oid;
+    img ['jpg', 'jpeg', 'gif', 'png', 'svg', 'eps', 'psd'];
+    video ['avi', 'mov', 'mp4']">
+  <div tal:condition="preview_url">
+    <img tal:condition="ext in img" id="preview-${oid}" class="img-fluid rounded mb-2" alt="" src="${preview_url}" style="${style}" />
+    <video tal:condition="ext in video" id="preview-${oid}" class="w-100 mb-2" style="${style}" controls src="${preview_url}">
+      Your browser does not support the video tag.
+    </video>
+    <embed tal:condition="ext=='pdf'" id="preview-${oid}" class="w-100 mb-2" src="${preview_url}" style="${style}" />
+    <a id="a-preview-${oid}" class="btn btn-outline-secondary btn-sm" href="${preview_url}" target="_blank" rel="noopener noreferrer"><i class="fa fa-search"></i> View</a>
+  </div>
+</tal:block>
