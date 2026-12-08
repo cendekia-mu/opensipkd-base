@@ -185,6 +185,7 @@ class Views(BaseView):
         existing = user_group_set(row)
         unused = existing - values["groups"]
         if unused:
+            unused = [int(x) for x in unused]
             q = (
                 DBSession.query(UserGroup)
                 .filter_by(user_id=row.id)
