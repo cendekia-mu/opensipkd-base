@@ -820,7 +820,8 @@ class BaseView:
 
                 if selects[k]["values"]:
                     select = isinstance(selects[k]["values"], dict) \
-                        and selects[k]["values"].items() or dict(selects[k]["values"])
+                        and selects[k]["values"] or dict(selects[k]["values"])
+                    # and selects[k]["values"].items() or dict(selects[k]["values"])
                     d[k] = select.get(v, v)
 
                 row.append(d[k])
