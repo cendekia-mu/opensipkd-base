@@ -117,6 +117,7 @@ def get_menus(request):
     #     return get_modules(get_settings())
 
     result = {}
+    h = get_host(request).strip('/')
     for menu in menus:
         if menu.find(',') > -1:
             key, val = menu.strip().split(',', 2)
@@ -135,7 +136,8 @@ def get_menus(request):
             key = menu.strip()
             val = key.replace('/', '-')
         if key and val:
-            result[key] = val.upper()
+            # result[key] = val.upper()
+            result["/".join([h, key])] = val.upper()
 
         # HIDE CORE ##
         # untuk risti
