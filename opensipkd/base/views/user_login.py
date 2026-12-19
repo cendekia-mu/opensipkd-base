@@ -275,6 +275,7 @@ class ViewAuth(BaseView):
         request = self.req
 
         log.debug("Referrer: %s", request.referrer)
+
         request.session["login"] = True
         next_url = request.params.get('next', request.referrer)
         login_tpl = BASE_CLASS.login_tpl
@@ -310,6 +311,7 @@ class ViewAuth(BaseView):
             for key, value in request.headers.items():
                 log.debug(f"{key}: {value}")
             identity = request.POST.get('username')
+            log.info("Login attempt for user: %s", identity)
             user = schema.user = User.get_by_identity(identity)
             controls = request.POST.items()
             try:
@@ -341,13 +343,14 @@ class ViewAuth(BaseView):
                 try:
                     user = m.login(identity, values['password'], user)
                 except Exception as e:
-                    log.warn(str(e))
+                    log.warn("Login failed for user: %s", identity)
                     request.session.flash(str(e), "error")
                     return HTTPFound(location=request.route_url('base-login'))
             else:               
                 login = LoginUser(self.req)
                 if not login.login(values, user):
                     request.session.flash(login.message, "error")
+                    log.warn("Login failed for user: %s", identity)
                     if self.req.is_xhr:
                         return Response(json={"error": {"code": -1,
                                                         "msg": login.message},
