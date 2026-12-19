@@ -30,7 +30,24 @@
     .modal .modal-body { font-size:15px }
     .modal .modal-body img { width:100%; margin-bottom:10px }
     .modal .modal-body img.powered { height:30px; width:auto; }
-    img.icon-modul { display:block; max-width:80px; }
+    /*img.icon-modul { display:block; max-width:80px; }*/
+
+img.icon-modul {
+    display:block;
+    width:64px;
+    height:64px;
+    margin:0 auto 10px auto;
+    object-fit:contain;
+}
+
+.module .box {
+    min-height:150px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
     .organization { display:block; line-height:20px; font-weight:normal; }
 </style>
     <!-- MAIN CONTENT -->
@@ -50,6 +67,8 @@
                         </div>
                     </div>
                 </div>
+
+
                 <div class="col-sm-12 no-padding" align="center">
                     <div tal:repeat="modul modules" class="col-sm-3 col-xs-6 module padding-thin">
                         <a tal:condition="modul.find('://')<0"
@@ -58,13 +77,19 @@
                             <span>${modules[modul]}</span>
                         </a>
                         <a tal:condition="modul.find('://')>-1"
-                           href="${modul}" class="box">
-                            <img alt="" class="icon-modul"
-                                 src="${home}/static/icon/${modul.replace('://','').replace('https','').replace('http','')}.png">
+                           href="${modul}"
+                           icon="${modules[modul].replace('/','_').replace(' ','_').lower()}"
+                           class="box">
+
+                            <img alt=""
+                                 class="icon-modul"
+                                 src="${home}/static/icon/${modules[modul].replace('/','_').replace(' ','_').lower()}.png">
+
                             <span>${modules[modul]}</span>
                         </a>
                     </div>
                 </div>
+
 
             </div>
         </div>
