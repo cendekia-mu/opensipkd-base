@@ -285,6 +285,7 @@ class ViewAuth(BaseView):
 
         if request.authenticated_userid and not request.is_xhr:  # (request):
             message = 'Anda sudah login'
+            log.info(message)
             if request.is_xhr:
                 user = request.user
                 headers = get_login_headers(request, user)
