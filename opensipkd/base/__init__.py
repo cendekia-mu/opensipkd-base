@@ -8,6 +8,7 @@ import locale
 import logging
 import os
 import re
+import shlex
 import tempfile
 import traceback
 from urllib.parse import unquote
@@ -390,6 +391,42 @@ class CookieFixMiddleware:
 
         return self.app(environ, start_response)
 
+import jpype
+import pyreportjasper
+
+def warmup_jasper(settings):
+    """Start the JasperReports JVM once per process.
+    Tambahan configurasi di *.ini: 
+    jasper.java_home = C:\\Program Files\\Java\\jdk-17.0.2
+    jasper.jdbc_dir = %(here)s\\jdbc_drivers
+    jasper.jvm_opts = -Xms256m -Xmx512m
+    """
+    if jpype.isJVMStarted():
+        return
+
+    java_home = settings.get("jasper.java_home") or os.environ.get("JAVA_HOME")
+    if java_home:
+        os.environ["JAVA_HOME"] = java_home.strip()
+
+    jvm_opts = settings.get("jasper.jvm_opts", "-Xms256m -Xmx512m").strip()
+    jvm_args = shlex.split(jvm_opts)
+    pkg_dir = os.path.dirname(pyreportjasper.__file__)
+    libs_dir = os.path.join(pkg_dir, "libs")
+    jdbc_dir = settings.get("jasper.jdbc_dir", "").strip()
+
+    # Gabungkan JAR bawaan pyreportjasper dengan folder jdbc_drivers
+    classpath = [os.path.join(libs_dir, "*")]
+    if jdbc_dir and os.path.isdir(jdbc_dir):
+        classpath.append(os.path.join(jdbc_dir, "*"))
+    try:
+        jpype.startJVM(
+            *jvm_args,
+            classpath=classpath,
+            convertStrings=False,
+        )
+        _logging.info("JasperReports JVM warmed up successfully.")
+    except (jpype.JVMNotFoundException, OSError, RuntimeError) as exc:
+        _logging.warning("Java JVM not found; JasperReports disabled: %s", exc)
 
 def main(global_config, **settings):
     """ This function returns a Pyramid WSGI application.
@@ -397,6 +434,8 @@ def main(global_config, **settings):
     # default_resource_registry.registry['jquery.maskMoney'] = {
     #     None: {"js": "opensipkd.base:static/jquery/jquery.maskMoney.min.js"}}
     # Menambah security kedalam environment
+    warmup_jasper(settings)
+
     if os.environ.get("SQLALCHEMY_URL"):
         settings["sqlalchemy.url"]=os.environ["SQLALCHEMY_URL"]
     if os.environ.get("SESSION_URL"):

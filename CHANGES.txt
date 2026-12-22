@@ -1,3 +1,8 @@
+2026-12-22
+- Penambahan konfigurasi JasperReports untuk Java, driver JDBC, dan opsi JVM.
+- Perbaikan resolusi path laporan lintas Windows/Linux serta kompilasi ulang JRXML
+  hanya jika file Jasper belum ada atau sudah lebih lama.
+
 2026-10-06
 Migrasi ke Bootstrap 5
 - bootstrap versi 5.3

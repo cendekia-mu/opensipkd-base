@@ -39,6 +39,26 @@ Jalankan web server::
 Di web browser buka `http://localhost:6543/login <http://localhost:6543>`_
  
 
+Konfigurasi JasperReports
+-------------------------
+
+Untuk menggunakan laporan Jasper, tambahkan konfigurasi berikut ke ``live.ini``
+dan sesuaikan path dengan lokasi Java serta driver JDBC::
+
+    jasper.java_home = /usr/lib/jvm/java-17-openjdk-amd64
+    jasper.jdbc_dir = %(here)s/jdbc_drivers
+    jasper.jvm_opts = -Xms256m -Xmx512m
+
+``jasper.java_home`` dapat dihilangkan jika environment variable ``JAVA_HOME``
+sudah diatur. ``jasper.jdbc_dir`` harus menunjuk ke folder yang berisi file JAR
+driver JDBC untuk database yang digunakan, misalnya driver PostgreSQL atau Oracle.
+
+Untuk Windows, gunakan path yang sesuai, misalnya::
+
+    jasper.java_home = C:\Program Files\Java\jdk-17
+    jasper.jdbc_dir = %(here)s\jdbc_drivers
+
+
 Bila Digunakan di Paket Lain
 ----------------------------
 

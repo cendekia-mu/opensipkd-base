@@ -20,6 +20,14 @@ sqlalchemy.pool_pre_ping = True
 sqlalchemy.pool_size = 20
 sqlalchemy.echo = False
 session.url = postgresql://user:pass@server:port/db
+
+; JasperReports
+; Set this only if JAVA_HOME does not point to the Java installation.
+; jasper.java_home = C:\Program Files\Java\jdk-17
+; Place the JDBC driver JAR for the database in this directory.
+jasper.jdbc_dir = %(here)s\jdbc_drivers
+jasper.jvm_opts = -Xms256m -Xmx512m
+
 pyramid.includes =
     pyramid_tm
     pyramid_beaker

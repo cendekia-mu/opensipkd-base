@@ -65,7 +65,7 @@ class Views(BaseView):
         self.edit_schema = EditSchema
         self.add_schema = AddSchema
         self.list_buttons = (
-            (btn_delete, btn_upload) + self.list_buttons + self.list_report
+            self.list_buttons + ( btn_delete, btn_upload) + self.list_report + self.list_pdf  
         )
         path = os.path.dirname(__file__)
         path = os.path.dirname(path)

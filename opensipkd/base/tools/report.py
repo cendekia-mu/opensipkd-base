@@ -1,9 +1,10 @@
+import importlib
 import logging
+import ntpath
 import os
 from platform import python_version
-
 from pyreportjasper import PyReportJasper
-
+from pyramid.httpexceptions import HTTPServiceUnavailable
 from opensipkd.base import get_params
 from opensipkd.tools import get_random_string
 from opensipkd.tools.report import *
@@ -28,8 +29,24 @@ def get_logo():
     return path + "/logo.png", path + "/line.png"
 
 def jasper_compile(input_file):
-    pyreportjasper = PyReportJasper()
-    pyreportjasper.compile(write_jasper=True)
+    jasper = PyReportJasper()
+    jasper.config(input_file)
+    return jasper.compile(write_jasper=True)
+
+
+def _ensure_compiled_report(input_file):
+    source_path, extension = os.path.splitext(input_file)
+    if extension.lower() != ".jrxml":
+        return input_file
+
+    compiled_file = source_path + ".jasper"
+    if (
+        not os.path.isfile(compiled_file)
+        or os.stat(input_file).st_mtime_ns > os.stat(compiled_file).st_mtime_ns
+    ):
+        jasper_compile(input_file)
+
+    return compiled_file
 
 
 def jasper_db_conn(db_schema=None, dburl="sqlalchemy.url"):
@@ -64,47 +81,67 @@ def jasper_db_conn(db_schema=None, dburl="sqlalchemy.url"):
         'jdbc_driver': jdbc_driver,
     }
 
+def check_jvm():
+    import jpype
+    if not jpype.isJVMStarted():
+        raise HTTPServiceUnavailable("Report generator is unavailable (JVM not running).")
+
+    if not jpype.isThreadAttachedToJVM():
+        jpype.attachThreadToJVM()
+
+
+def _resolve_report_input(input_file):
+    if not isinstance(input_file, str) or not input_file:
+        raise ValueError("input_file must be a non-empty path or module resource")
+
+    if ntpath.splitdrive(input_file)[0] or os.path.exists(input_file):
+        return input_file
+
+    module_file, separator, resource_file = input_file.partition(":")
+    module_parts = module_file.split(".")
+    is_module = (
+        separator
+        and module_file
+        and all(part.isidentifier() for part in module_parts)
+    )
+    if not is_module:
+        return input_file
+    if not resource_file:
+        raise ValueError("A report resource path is required after the module name")
+
+    module = importlib.import_module(module_file)
+    module_path = getattr(module, "__file__", None)
+    if not module_path:
+        raise ValueError(f"Cannot resolve report resources for module {module_file}")
+
+    return os.path.normpath(
+        os.path.join(
+            os.path.dirname(module_path),
+            resource_file.lstrip("/\\"),
+        )
+    )
+
 
 def jasper_export(input_file, output_file=None, schema=None,
-                  output_formats=["pdf"], dburl="sqlalchemy.url",
-                  parameters={}, db_schema=None, report_locale="en_US", use_db=True,
+                  output_formats=None, dburl="sqlalchemy.url",
+                  parameters=None, db_schema=None, report_locale="en_US", use_db=True,
                   out_file=None, jvm_maxmem='1024M'):
+    if not output_formats:
+        output_formats = ['pdf']
+    if not parameters:
+        parameters = {}
+    check_jvm()
 
-    module_file = None
-    input_file = input_file.split(":") 
-    # Cek apakah input_file berupa module
-    # if os.name == 'nt' and len(input_file)>1:
-    #     input_file=[input_file[0]]
-    # if len(input_file) > 1:
-    #     path = __import__()
-    #     path = os.path.dirname(path.__file__)
-    #     input_file = os.path.join(path, input_file[1])
-    # else:
-    #     input_file=input_file[0]
-    if len(input_file) > 1:
-        if os.name == 'nt':
-            if len(input_file) > 2:  # Cek apakah file berbentuk "C:\module_folder\filename.jrxml"
-                module_file = input_file[0]
-                input_file = ":".join([input_file[1], input_file[2]])
-            else:
-                input_file = ":".join([input_file[0], input_file[1]])
-        else:
-            module_file = input_file[0]
-            input_file = input_file[1]
+    input_file = _resolve_report_input(input_file)
+    input_file = _ensure_compiled_report(input_file)
 
-        if module_file:
-            path = __import__(module_file)
-            path = os.path.dirname(path.__file__)
-            input_file = os.path.join(path, input_file)
-    else:
-        input_file = input_file[0]
-
-    log.debug(f"Input File: {input_file}")
+    log.debug("Input File: %s", input_file)
 
     if not output_file:
         output_file = get_params("tmp_report", "/tmp")
+    
     if out_file:
-        log.debug(f"File name to generate: {out_file}")
+        log.debug("File name to generate: %s", out_file)
         out_file = os.path.splitext(out_file)[0]
         output_file = os.path.join(output_file, out_file)
     else:
@@ -112,6 +149,7 @@ def jasper_export(input_file, output_file=None, schema=None,
 
     db_connection = use_db and jasper_db_conn(
         db_schema=db_schema, dburl=dburl) or {}
+    
     pyreportjasper = PyReportJasper()
     parameters.update({'python_version': python_version()})
     pyreportjasper.config(
@@ -122,15 +160,15 @@ def jasper_export(input_file, output_file=None, schema=None,
         parameters=parameters,
         locale=report_locale
     )
+
     pyreportjasper.config.jvm_maxmem = jvm_maxmem
 
     try:
-        log.debug(input_file)
-        pyreportjasper.compile(write_jasper=True)
+        log.debug("Input File: %s", input_file)
         pyreportjasper.process_report()
     except Exception as e:
-        log.debug(e)
+        log.debug("Error occurred: %s", e)
         raise
     output_files = [".".join([output_file, f]) for f in output_formats]
-    log.debug(output_files)
+    log.debug("Output Files: %s", output_files)
     return output_files
